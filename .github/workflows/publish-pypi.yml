@@ -1,5 +1,14 @@
 name: Package distribution
 on:
+  pull_request:
+    paths:
+      - '.github/workflows/publish-pypi.yml'
+      - 'pyproject.toml'
+      - 'sei_auto/**'
+      - 'tests/**'
+      - 'examples/**'
+      - 'README.md'
+      - 'LICENSE'
   workflow_dispatch:
     inputs:
       publish:
@@ -9,15 +18,17 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: package-distribution
+  group: package-distribution-${{ github.ref }}
   cancel-in-progress: false
 jobs:
   build:
-    if: github.ref == 'refs/heads/main'
+    if: github.event_name == 'pull_request' || github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -41,7 +52,7 @@ jobs:
           path: dist/
           if-no-files-found: error
   publish:
-    if: inputs.publish == true && github.ref == 'refs/heads/main'
+    if: github.event_name == 'workflow_dispatch' && inputs.publish == true && github.ref == 'refs/heads/main'
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 10
