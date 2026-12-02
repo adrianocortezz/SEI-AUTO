@@ -20,12 +20,14 @@ def parse_date(value):
         raise ValueError("Use AAAA-MM-DD.")
     return parsed
 
-def report(stream, today, warning=7):
+def report(stream, today, warning=7, delimiter=","):
     if warning < 0:
         raise ValueError("Janela de alerta negativa.")
-    reader = csv.DictReader(stream, strict=True)
+    if delimiter not in (",", ";"):
+        raise ValueError("Separador deve ser vírgula ou ponto e vírgula.")
+    reader = csv.DictReader(stream, strict=True, delimiter=delimiter)
     if reader.fieldnames != ["id", "vencimento"]:
-        raise ValueError("Cabeçalho esperado: id,vencimento")
+        raise ValueError("Cabeçalho esperado: id" + delimiter + "vencimento")
     rows, seen = [], set()
     for row in reader:
         try:
@@ -48,10 +50,12 @@ def main(argv=None):
     parser.add_argument("csv")
     parser.add_argument("--hoje", type=parse_date, default=date.today())
     parser.add_argument("--alerta", type=int, default=7)
+    parser.add_argument("--separador", choices=[",", ";"], default=",",
+                        help="Separador do CSV (padrão: vírgula)")
     args = parser.parse_args(argv)
     try:
         with open(args.csv, encoding="utf-8-sig", newline="") as stream:
-            rows = report(stream, args.hoje, args.alerta)
+            rows = report(stream, args.hoje, args.alerta, args.separador)
         print(json.dumps(rows, ensure_ascii=True, indent=2))
     except (OSError, ValueError, csv.Error) as exc:
         print(f"Erro: {exc}", file=sys.stderr)

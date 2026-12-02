@@ -7,6 +7,8 @@ Python 3.10+, sem dependências externas. Valida CSV UTF-8 com colunas id,vencim
     python -m sei_auto examples/prazos.csv --hoje 2026-12-01
     python -m unittest discover -s tests -v
 
+Para CSV com ponto e vírgula (comum em planilhas brasileiras), use `--separador ";"`. O cabeçalho correspondente é `id;vencimento`. Arquivos UTF-8 com BOM também são aceitos.
+
 Use --alerta para configurar a janela de alerta em dias corridos (padrão: 7). Dados fictícios ou pseudonimizados apenas; não publique dados pessoais, documentos internos ou credenciais. O programa funciona offline.
 
 ## English
