@@ -17,3 +17,22 @@ jobs:
         with:
           python-version: ${{ matrix.python }}
       - run: python -m unittest discover -s tests -v
+  package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Build wheel
+        run: python -m pip wheel --no-deps --wheel-dir dist .
+      - name: Test installed command outside source tree
+        shell: bash
+        run: |
+          python -m venv "$RUNNER_TEMP/sei-auto-venv"
+          "$RUNNER_TEMP/sei-auto-venv/bin/python" -m pip install --no-deps --no-index dist/*.whl
+          cd "$RUNNER_TEMP"
+          "$RUNNER_TEMP/sei-auto-venv/bin/sei-auto" --help
+          "$RUNNER_TEMP/sei-auto-venv/bin/sei-auto" "$GITHUB_WORKSPACE/examples/prazos.csv" --hoje 2026-12-01 > report.json
+          "$RUNNER_TEMP/sei-auto-venv/bin/python" -c 'import json; rows=json.load(open("report.json")); assert len(rows)==4 and rows[0]["status"]=="atrasado" and rows[1]["status"]=="vence_hoje"'
