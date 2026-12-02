@@ -1,0 +1,67 @@
+name: Package distribution
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/publish-pypi.yml'
+      - 'pyproject.toml'
+      - 'sei_auto/**'
+      - 'tests/**'
+      - 'examples/**'
+      - 'README.md'
+      - 'LICENSE'
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: 'Publish to PyPI after approval (requires Trusted Publisher)'
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: package-distribution-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  build:
+    if: github.event_name == 'pull_request' || github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Test and build
+        run: |
+          python -m unittest discover -s tests -v
+          python -m pip install build twine
+          python -m build
+          python -m twine check dist/*
+      - name: Verify installed wheel
+        shell: bash
+        run: |
+          python -m venv "$RUNNER_TEMP/sei-auto-venv"
+          "$RUNNER_TEMP/sei-auto-venv/bin/python" -m pip install --no-index --no-deps dist/*.whl
+          cd "$RUNNER_TEMP"
+          "$RUNNER_TEMP/sei-auto-venv/bin/sei-auto" "$GITHUB_WORKSPACE/examples/prazos.csv" --hoje 2026-12-01 > report.json
+          "$RUNNER_TEMP/sei-auto-venv/bin/python" -c 'import json; rows=json.load(open("report.json")); assert len(rows)==4 and rows[0]["status"]=="atrasado" and rows[1]["status"]=="vence_hoje"'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: python-distributions
+          path: dist/
+          if-no-files-found: error
+  publish:
+    if: github.event_name == 'workflow_dispatch' && inputs.publish == true && github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: pypi
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: python-distributions
+          path: dist/
+      - uses: pypa/gh-action-pypi-publish@release/v1
