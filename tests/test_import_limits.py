@@ -21,3 +21,25 @@ class ImportLimitsTests(unittest.TestCase):
 
     def test_empty_input_with_header(self):
         self.assertEqual(report(io.StringIO("id,vencimento\n"), date(2026, 1, 1), max_records=1), [])
+
+    def test_multiline_record(self):
+        stream = io.StringIO('id,vencimento\n"A\nB",2026-01-01\n')
+        rows = report(stream, date(2026, 1, 1), max_records=1)
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0]["id"], "A\nB")
+
+    def test_cli_rejects_excess_without_partial_output(self):
+        from contextlib import redirect_stdout, redirect_stderr
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+        from sei_auto.__main__ import main
+
+        with TemporaryDirectory() as directory:
+            path = Path(directory) / "synthetic.csv"
+            path.write_text("id,vencimento\nA,2026-01-01\nB,2026-01-02\n", encoding="utf-8")
+            stdout, stderr = io.StringIO(), io.StringIO()
+            with redirect_stdout(stdout), redirect_stderr(stderr):
+                status = main([str(path), "--max-registros", "1"])
+            self.assertEqual(status, 2)
+            self.assertEqual(stdout.getvalue(), "")
+            self.assertIn("Limite de registros excedido", stderr.getvalue())
