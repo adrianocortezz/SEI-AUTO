@@ -1,6 +1,7 @@
 import csv
 import io
 import json
+import os
 import subprocess
 import sys
 import tempfile
@@ -26,13 +27,15 @@ class CsvAndCliTests(unittest.TestCase):
         with self.assertRaises(csv.Error):
             report(io.StringIO('id,vencimento\n"A,2026-12-03\n'), date(2026, 12, 1))
 
-    def invoke(self, data, *args):
+    def invoke(self, data, *args, filename="input.csv"):
         with tempfile.TemporaryDirectory() as folder:
-            path = Path(folder) / "input.csv"
-            path.write_bytes(data)
+            path = Path(folder) / filename
+            if data is not None:
+                path.write_bytes(data)
             return subprocess.run([sys.executable, "-m", "sei_auto", str(path),
                                    "--hoje", "2026-12-01", *args],
-                                  capture_output=True, text=True, timeout=10)
+                                  capture_output=True, encoding="utf-8", timeout=10,
+                                  env={**os.environ, "PYTHONIOENCODING": "utf-8"})
 
     def test_cli_bom_semicolon(self):
         result = self.invoke("id;vencimento\nAÇÃO;2026-12-01\n".encode("utf-8-sig"),
@@ -40,14 +43,31 @@ class CsvAndCliTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(json.loads(result.stdout)[0]["id"], "AÇÃO")
 
-    def test_cli_invalid_utf8(self):
-        result = self.invoke(b"id,vencimento\n\xff,2026-12-01\n")
+    def assert_private_error(self, result, message, hidden):
         self.assertEqual(result.returncode, 2)
         self.assertEqual(result.stdout, "")
+        self.assertIn(message, result.stderr)
+        self.assertNotIn(hidden, result.stderr)
         self.assertNotIn("Traceback", result.stderr)
 
+    def test_cli_missing_file_hides_path(self):
+        result = self.invoke(None, filename="arquivo-ficticio-reservado.csv")
+        self.assert_private_error(result, "Falha de entrada ou saída",
+                                  "arquivo-ficticio-reservado.csv")
+
+    def test_cli_bad_today_hides_argument(self):
+        result = self.invoke(b"id,vencimento\n", "--hoje", "valor-ficticio-reservado")
+        self.assert_private_error(result, "Use AAAA-MM-DD", "valor-ficticio-reservado")
+
+    def test_cli_malformed_csv_uses_fixed_message(self):
+        result = self.invoke(b'id,vencimento\n"valor-ficticio-reservado,2026-12-03\n')
+        self.assert_private_error(result, "Estrutura CSV inválida", "valor-ficticio-reservado")
+
+    def test_cli_invalid_utf8(self):
+        result = self.invoke(b"id,vencimento\n\xff,2026-12-01\n")
+        self.assert_private_error(result, "O arquivo CSV deve estar em UTF-8", "0xff")
+
     def test_cli_bad_date(self):
-        result = self.invoke(b"id,vencimento\nA,2026-02-30\n")
-        self.assertEqual(result.returncode, 2)
-        self.assertEqual(result.stdout, "")
-        self.assertIn("Linha 2", result.stderr)
+        result = self.invoke(b"id,vencimento\nA,valor-ficticio-reservado\n")
+        self.assert_private_error(result, "Linha 2: Use AAAA-MM-DD",
+                                  "valor-ficticio-reservado")

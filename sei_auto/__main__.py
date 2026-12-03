@@ -15,10 +15,19 @@ def classify(due, today, warning=7):
     return "proximo" if days <= warning else "em_dia"
 
 def parse_date(value):
-    parsed = date.fromisoformat(value)
+    try:
+        parsed = date.fromisoformat(value)
+    except ValueError:
+        raise ValueError("Use AAAA-MM-DD.") from None
     if parsed.isoformat() != value:
         raise ValueError("Use AAAA-MM-DD.")
     return parsed
+
+def parse_today(value):
+    try:
+        return parse_date(value)
+    except ValueError as exc:
+        raise argparse.ArgumentTypeError(str(exc)) from None
 
 def report(stream, today, warning=7, delimiter=","):
     if warning < 0:
@@ -48,7 +57,7 @@ def report(stream, today, warning=7, delimiter=","):
 def main(argv=None):
     parser = argparse.ArgumentParser(description="Controle de prazos informados pelo usuário")
     parser.add_argument("csv")
-    parser.add_argument("--hoje", type=parse_date, default=date.today())
+    parser.add_argument("--hoje", type=parse_today, default=date.today())
     parser.add_argument("--alerta", type=int, default=7)
     parser.add_argument("--separador", choices=[",", ";"], default=",",
                         help="Separador do CSV (padrão: vírgula)")
@@ -57,10 +66,18 @@ def main(argv=None):
         with open(args.csv, encoding="utf-8-sig", newline="") as stream:
             rows = report(stream, args.hoje, args.alerta, args.separador)
         print(json.dumps(rows, ensure_ascii=True, indent=2))
-    except (OSError, ValueError, csv.Error) as exc:
-        print(f"Erro: {exc}", file=sys.stderr)
-        return 2
-    return 0
+    except UnicodeDecodeError:
+        message = "O arquivo CSV deve estar em UTF-8."
+    except csv.Error:
+        message = "Estrutura CSV inválida."
+    except OSError:
+        message = "Falha de entrada ou saída ao processar o CSV."
+    except ValueError as exc:
+        message = str(exc)
+    else:
+        return 0
+    print(f"Erro: {message}", file=sys.stderr)
+    return 2
 
 if __name__ == "__main__":
     raise SystemExit(main())
