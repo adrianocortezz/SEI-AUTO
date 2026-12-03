@@ -20,7 +20,9 @@ def parse_date(value):
         raise ValueError("Use AAAA-MM-DD.")
     return parsed
 
-def report(stream, today, warning=7, delimiter=","):
+def report(stream, today, warning=7, delimiter=",", *, max_records=100_000):
+    if max_records < 1:
+        raise ValueError("Limite de registros deve ser positivo.")
     if warning < 0:
         raise ValueError("Janela de alerta negativa.")
     if delimiter not in (",", ";"):
@@ -29,7 +31,9 @@ def report(stream, today, warning=7, delimiter=","):
     if reader.fieldnames != ["id", "vencimento"]:
         raise ValueError("Cabeçalho esperado: id" + delimiter + "vencimento")
     rows, seen = [], set()
-    for row in reader:
+    for count, row in enumerate(reader, 1):
+        if count > max_records:
+            raise ValueError("Limite de registros excedido.")
         try:
             if None in row or any(v is None for v in row.values()):
                 raise ValueError("Número incorreto de colunas.")
@@ -52,10 +56,13 @@ def main(argv=None):
     parser.add_argument("--alerta", type=int, default=7)
     parser.add_argument("--separador", choices=[",", ";"], default=",",
                         help="Separador do CSV (padrão: vírgula)")
+    parser.add_argument("--max-registros", type=int, default=100_000,
+                        help="Limite de registros importados (padrão: 100000)")
     args = parser.parse_args(argv)
     try:
         with open(args.csv, encoding="utf-8-sig", newline="") as stream:
-            rows = report(stream, args.hoje, args.alerta, args.separador)
+            rows = report(stream, args.hoje, args.alerta, args.separador,
+                          max_records=args.max_registros)
         print(json.dumps(rows, ensure_ascii=True, indent=2))
     except (OSError, ValueError, csv.Error) as exc:
         print(f"Erro: {exc}", file=sys.stderr)
