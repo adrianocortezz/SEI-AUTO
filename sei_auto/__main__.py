@@ -20,6 +20,15 @@ def parse_date(value):
         raise ValueError("Use AAAA-MM-DD.")
     return parsed
 
+def parse_record_limit(value):
+    try:
+        limit = int(value)
+    except ValueError:
+        raise argparse.ArgumentTypeError("Limite de registros deve ser um inteiro positivo.") from None
+    if limit < 1:
+        raise argparse.ArgumentTypeError("Limite de registros deve ser um inteiro positivo.")
+    return limit
+
 def report(stream, today, warning=7, delimiter=",", *, max_records=100_000):
     if max_records < 1:
         raise ValueError("Limite de registros deve ser positivo.")
@@ -56,7 +65,7 @@ def main(argv=None):
     parser.add_argument("--alerta", type=int, default=7)
     parser.add_argument("--separador", choices=[",", ";"], default=",",
                         help="Separador do CSV (padrão: vírgula)")
-    parser.add_argument("--max-registros", type=int, default=100_000,
+    parser.add_argument("--max-registros", type=parse_record_limit, default=100_000,
                         help="Limite de registros importados (padrão: 100000)")
     args = parser.parse_args(argv)
     try:
