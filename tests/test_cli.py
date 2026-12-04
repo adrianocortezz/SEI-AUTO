@@ -71,3 +71,11 @@ class CsvAndCliTests(unittest.TestCase):
         result = self.invoke(b"id,vencimento\nA,valor-ficticio-reservado\n")
         self.assert_private_error(result, "Linha 2: Use AAAA-MM-DD",
                                   "valor-ficticio-reservado")
+
+    def test_cli_invalid_warning_hides_argument(self):
+        result = self.invoke(b"id,vencimento\n", "--alerta", "valor-ficticio-reservado")
+        self.assert_private_error(result, "Informe um número inteiro", "valor-ficticio-reservado")
+
+    def test_cli_invalid_separator_hides_argument(self):
+        result = self.invoke(b"id,vencimento\n", "--separador", "valor-ficticio-reservado")
+        self.assert_private_error(result, "Use vírgula ou ponto e vírgula", "valor-ficticio-reservado")
