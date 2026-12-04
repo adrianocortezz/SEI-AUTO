@@ -54,12 +54,23 @@ def report(stream, today, warning=7, delimiter=","):
                      "status": classify(due, today, warning)})
     return sorted(rows, key=lambda r: (r["dias_restantes"], r["id"]))
 
+def parse_warning(value):
+    try:
+        return int(value)
+    except ValueError:
+        raise argparse.ArgumentTypeError("Informe um número inteiro.") from None
+
+def parse_separator(value):
+    if value not in (",", ";"):
+        raise argparse.ArgumentTypeError("Use vírgula ou ponto e vírgula.")
+    return value
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description="Controle de prazos informados pelo usuário")
     parser.add_argument("csv")
     parser.add_argument("--hoje", type=parse_today, default=date.today())
-    parser.add_argument("--alerta", type=int, default=7)
-    parser.add_argument("--separador", choices=[",", ";"], default=",",
+    parser.add_argument("--alerta", type=parse_warning, default=7)
+    parser.add_argument("--separador", type=parse_separator, default=",",
                         help="Separador do CSV (padrão: vírgula)")
     args = parser.parse_args(argv)
     try:
