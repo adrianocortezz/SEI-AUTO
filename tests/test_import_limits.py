@@ -43,3 +43,18 @@ class ImportLimitsTests(unittest.TestCase):
             self.assertEqual(status, 2)
             self.assertEqual(stdout.getvalue(), "")
             self.assertIn("Limite de registros excedido", stderr.getvalue())
+
+    def test_cli_invalid_limit_does_not_echo_input(self):
+        from contextlib import redirect_stdout, redirect_stderr
+        from sei_auto.__main__ import main
+
+        for value in ("SYNTHETIC_INVALID_VALUE", "0", "-1"):
+            with self.subTest(value=value):
+                stdout, stderr = io.StringIO(), io.StringIO()
+                with redirect_stdout(stdout), redirect_stderr(stderr):
+                    with self.assertRaises(SystemExit) as caught:
+                        main(["synthetic.csv", "--max-registros", value])
+                self.assertEqual(caught.exception.code, 2)
+                self.assertEqual(stdout.getvalue(), "")
+                self.assertIn("inteiro positivo", stderr.getvalue())
+                self.assertNotIn("SYNTHETIC_INVALID_VALUE", stderr.getvalue())
