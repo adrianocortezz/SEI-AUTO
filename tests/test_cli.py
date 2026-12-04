@@ -79,3 +79,12 @@ class CsvAndCliTests(unittest.TestCase):
     def test_cli_invalid_separator_hides_argument(self):
         result = self.invoke(b"id,vencimento\n", "--separador", "valor-ficticio-reservado")
         self.assert_private_error(result, "Use vírgula ou ponto e vírgula", "valor-ficticio-reservado")
+
+    def test_cli_unknown_arguments_hide_values(self):
+        for args in [("--opcao-ficticia-reservada",),
+                     ("--desconhecido", "valor-ficticio-reservado"),
+                     ("valor-ficticio-reservado",)]:
+            with self.subTest(args=args):
+                result = self.invoke(b"id,vencimento\n", *args)
+                for hidden in args:
+                    self.assert_private_error(result, "Argumentos desconhecidos", hidden)
