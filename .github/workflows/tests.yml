@@ -19,7 +19,10 @@ jobs:
           python-version: ${{ matrix.python }}
       - run: python -m unittest discover -s tests -v
   package:
-    runs-on: ubuntu-latest
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
@@ -29,11 +32,20 @@ jobs:
       - name: Build wheel
         run: python -m pip wheel --no-deps --wheel-dir dist .
       - name: Test installed command outside source tree
-        shell: bash
+        shell: python
         run: |
-          python -m venv "$RUNNER_TEMP/sei-auto-venv"
-          "$RUNNER_TEMP/sei-auto-venv/bin/python" -m pip install --no-deps --no-index dist/*.whl
-          cd "$RUNNER_TEMP"
-          "$RUNNER_TEMP/sei-auto-venv/bin/sei-auto" --help
-          "$RUNNER_TEMP/sei-auto-venv/bin/sei-auto" "$GITHUB_WORKSPACE/examples/prazos.csv" --hoje 2026-12-01 > report.json
-          "$RUNNER_TEMP/sei-auto-venv/bin/python" -c 'import json; rows=json.load(open("report.json")); assert len(rows)==4 and rows[0]["status"]=="atrasado" and rows[1]["status"]=="vence_hoje"'
+          import json, os, pathlib, subprocess, sys, venv
+          workspace = pathlib.Path(os.environ['GITHUB_WORKSPACE'])
+          temp = pathlib.Path(os.environ['RUNNER_TEMP'])
+          env = temp / 'sei-auto-venv'
+          venv.EnvBuilder(with_pip=True).create(env)
+          scripts = env / ('Scripts' if os.name == 'nt' else 'bin')
+          python = scripts / ('python.exe' if os.name == 'nt' else 'python')
+          cli = scripts / ('sei-auto.exe' if os.name == 'nt' else 'sei-auto')
+          wheels = list((workspace / 'dist').glob('*.whl'))
+          assert len(wheels) == 1, wheels
+          subprocess.run([str(python), '-m', 'pip', 'install', '--no-deps', '--no-index', str(wheels[0])], check=True, cwd=temp)
+          subprocess.run([str(cli), '--help'], check=True, cwd=temp)
+          output = subprocess.check_output([str(cli), str(workspace / 'examples/prazos.csv'), '--hoje', '2026-12-01'], cwd=temp)
+          rows = json.loads(output)
+          assert len(rows) == 4 and rows[0]['status'] == 'atrasado' and rows[1]['status'] == 'vence_hoje'
