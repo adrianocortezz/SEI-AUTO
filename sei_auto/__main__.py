@@ -72,7 +72,9 @@ def main(argv=None):
     parser.add_argument("--alerta", type=parse_warning, default=7)
     parser.add_argument("--separador", type=parse_separator, default=",",
                         help="Separador do CSV (padrão: vírgula)")
-    args = parser.parse_args(argv)
+    args, unknown = parser.parse_known_args(argv)
+    if unknown:
+        parser.error("Argumentos desconhecidos. Consulte --help.")
     try:
         with open(args.csv, encoding="utf-8-sig", newline="") as stream:
             rows = report(stream, args.hoje, args.alerta, args.separador)
