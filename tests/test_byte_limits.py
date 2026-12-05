@@ -37,9 +37,11 @@ class ByteLimitTests(unittest.TestCase):
         self.assertEqual(result.stdout, "")
 
     def test_invalid_limit(self):
-        for limit in (0, -1, "SYNTHETIC_INVALID"):
+        for limit in (0, -1, "SYNTHETIC_INVALID", sys.maxsize, sys.maxsize + 1):
             with self.subTest(limit=limit):
                 result = self.invoke(b"id,vencimento\n", limit)
                 self.assertEqual(result.returncode, 2)
                 self.assertEqual(result.stdout, "")
                 self.assertNotIn("SYNTHETIC_INVALID", result.stderr)
+                self.assertIn("Limite de bytes", result.stderr)
+                self.assertNotIn("Traceback", result.stderr)
