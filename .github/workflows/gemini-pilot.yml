@@ -1,0 +1,47 @@
+name: Gemini connectivity pilot
+on:
+  workflow_dispatch:
+permissions: {}
+concurrency:
+  group: gemini-connectivity-pilot
+  cancel-in-progress: false
+jobs:
+  smoke:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Verify Gemini API with synthetic prompt
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          import urllib.request
+          import urllib.error
+
+          key = os.environ.get("GEMINI_API_KEY")
+          if not key:
+              raise SystemExit("Missing GEMINI_API_KEY")
+          payload = {
+              "contents": [{"parts": [{"text": "Synthetic SDD test: reply OK."}]}],
+              "generationConfig": {"maxOutputTokens": 64}
+          }
+          req = urllib.request.Request(
+              "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent",
+              data=json.dumps(payload).encode(),
+              headers={"Content-Type": "application/json", "x-goog-api-key": key},
+              method="POST",
+          )
+          try:
+              with urllib.request.urlopen(req, timeout=30) as response:
+                  result = json.loads(response.read(65536))
+              if not result.get("candidates"):
+                  raise SystemExit("API returned no candidates")
+          except urllib.error.HTTPError as exc:
+              raise SystemExit(f"Gemini HTTP status: {exc.code}") from None
+          except Exception:
+              raise SystemExit("Gemini request or response validation failed") from None
+          print("Gemini connectivity verified")
+          PY
