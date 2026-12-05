@@ -1,6 +1,7 @@
 import argparse
 import csv
 from datetime import date
+import io
 import json
 import sys
 
@@ -67,9 +68,15 @@ def main(argv=None):
                         help="Separador do CSV (padrão: vírgula)")
     parser.add_argument("--max-registros", type=parse_record_limit, default=100_000,
                         help="Limite de registros importados (padrão: 100000)")
+    parser.add_argument("--max-bytes", type=parse_record_limit, default=10 * 1024 * 1024,
+                        help="Limite de bytes importados (padrão: 10485760)")
     args = parser.parse_args(argv)
     try:
-        with open(args.csv, encoding="utf-8-sig", newline="") as stream:
+        with open(args.csv, "rb") as source:
+            data = source.read(args.max_bytes + 1)
+        if len(data) > args.max_bytes:
+            raise ValueError("Limite de bytes excedido.")
+        with io.StringIO(data.decode("utf-8-sig"), newline="") as stream:
             rows = report(stream, args.hoje, args.alerta, args.separador,
                           max_records=args.max_registros)
         print(json.dumps(rows, ensure_ascii=True, indent=2))
