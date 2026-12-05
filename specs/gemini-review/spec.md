@@ -1,23 +1,23 @@
-# Gemini SDD review pilot
+# AI provider connectivity pilot
+
+## Constitution and source inventory
+MIT independent implementation, AI-assisted. No SEI access, personal/internal data, or copied implementation. Protocol references: https://ai.google.dev/api/models and https://docs.anthropic.com/en/api/models-list (API interface references only; no third-party code incorporated). Repository constitution remains to be reconciled before broader integration.
 
 ## Specify / Clarify
-Provide a manually triggered independent review of public repository specifications. No automatic commits, PR comments, merges, or SEI access. API billing is independent of Google AI Pro; operator must confirm quota before dispatch. Model availability must be verified.
+Operator requested validation of both configured secrets. Authentication only via model-list GET; no inference, no prompt, no automatic code review or writes. A successful response does not establish inference quota or billing.
 
-## Plan
-Run a trusted workflow on main only, with read-only repository permissions, one concurrent run, a single bounded request, no retries, and no third-party actions. Send only a fixed synthetic SDD example in the initial connectivity test. Keep model output out of logs; validate response shape and report status only. Never send secrets in prompt or URL.
+## Plan / ADR
+Replace the unexecuted Gemini generation pilot with a bounded authentication-only check. Permit push on this dedicated existing pilot branch only when the workflow file changes, to enable the requested validation without manual dispatch capability. Also permit manual dispatch on main. No checkout, third-party actions, redirects, retries, or write permissions. One request per provider, independent jobs, timeout and bounded response. Never log response bodies or secrets.
 
 ## Tasks
-- [x] Specify pilot and acceptance criteria.
-- [ ] Review workflow and merge with maintainer approval.
-- [ ] Dispatch once and verify API response.
-- [ ] Specify separate public-code review phase with explicit input allowlist and output handling.
+- [x] Specify and clarify authentication-only scope.
+- [ ] Implement workflow.
+- [ ] Verify actual CI and provider responses.
+- [ ] Review and reconcile repository SDD before merging or enabling inference.
 
-## Acceptance / traceability
-R1 manual-only and main-only: inspect workflow trigger and job condition.
-R2 no write permissions: inspect permissions.
-R3 one request, bounded output, timeout: inspect Python request and job timeout.
-R4 no credentials or response in logs: inspect exception handling and synthetic payload.
-R5 actual connectivity: successful workflow run required; not yet verified.
-
-## ADR
-Use a synthetic smoke test before granting model access to repository content. No autonomous code writes in pilot. AI-assisted implementation.
+## Requirement-test matrix
+- R1: scoped triggers and no write permissions — inspect YAML.
+- R2: GET only, fixed HTTPS hosts, no redirects/retries — inspect script.
+- R3: secret only in request header, sanitized status — inspect script/logs.
+- R4: model-list response shape — actual successful provider job required.
+- R5: no inference — inspect HTTP method and endpoints.
