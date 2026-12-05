@@ -1,0 +1,48 @@
+# Offline API contract / Contrato de API offline
+
+## Constitution / Constituição (local proposal / proposta local)
+Independent MIT implementation; synthetic examples only; no credentials, network, SEI access, telemetry or external publishing. AI-assisted drafting and implementation must be disclosed. Repository-wide constitution is not yet present on main; reconcile before merge.
+Implementação independente MIT; exemplos sintéticos; sem credenciais, rede, acesso ao SEI, telemetria ou publicação externa. Declarar assistência de IA. Conciliar com a constituição global antes do merge.
+
+## Source and license inventory / Inventário
+Base: main 2708cc0d86d785d2475ec532aedf9d6bd07134d9, LICENSE (MIT), pyproject.toml (Python >=3.10, no runtime dependencies), sei_auto/__init__.py. No external code copied. Python standard library only. PRs #4–#6 modify CLI/import/CI; #7 is provider authentication, not this contract.
+Sem código externo copiado; somente biblioteca padrão. Não alterar CLI, importação ou workflows nesta especificação.
+
+## Spec / Especificação
+R1: expose a pure function returning a fresh JSON-compatible capability descriptor with contract version 1 and offline-only mode.
+R2: explicitly declare SEI access and external publishing unsupported.
+R3: no I/O or third-party runtime dependencies.
+R4: provide bilingual usage and tests; no claim of MCP or n8n protocol compatibility until separately specified.
+Expor descritor JSON independente, versão 1, modo offline, sem acesso ao SEI ou publicação. Sem E/S ou dependências externas. Documentar em dois idiomas.
+
+## Clarify / Esclarecimentos
+This is discovery metadata, not an HTTP server or a deadline calculation API. No user input accepted; no provider authentication. Future MCP/n8n adapters may consume the descriptor after their own contract review.
+Metadados de descoberta, não servidor HTTP nem cálculo de prazos. Adaptadores futuros exigem especificação própria.
+
+## Plan / Plano
+Add sei_auto/capabilities.py and tests/test_capabilities.py; keep existing public CLI unchanged. Include module usage in this document. Run existing unittest discovery and package checks if available.
+
+## ADR-001
+Choose a pure Python function rather than a web framework: avoids network exposure, dependencies and premature transport coupling. Tradeoff: no remote invocation.
+Função pura em vez de framework web: evita exposição de rede e acoplamento prematuro; não permite invocação remota.
+
+## Tasks / Tarefas
+- [x] Define scope, source inventory, requirements and ADR.
+- [ ] Implement descriptor and synthetic tests.
+- [ ] Verify test execution and packaging.
+- [ ] Reconcile global SDD and review before merge.
+
+## Requirement-test matrix / Matriz requisito-teste
+| Requirement | Evidence planned |
+| --- | --- |
+| R1 | test_descriptor, test_fresh_result |
+| R2 | test_descriptor |
+| R3 | source inspection, dependency metadata |
+| R4 | bilingual usage below, unittest discovery |
+
+## Usage / Uso
+`from sei_auto.capabilities import describe_capabilities`
+`describe_capabilities()` returns metadata only / retorna somente metadados.
+
+## Verify / Verificação
+Pending actual test execution; no CI success claimed. / Execução pendente; nenhum sucesso de CI alegado.
