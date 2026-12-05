@@ -21,7 +21,7 @@ Para CSV com ponto e vírgula (comum em planilhas brasileiras), use `--separador
 
 Use --alerta para configurar a janela de alerta em dias corridos (padrão: 7). Dados fictícios ou pseudonimizados apenas; não publique dados pessoais, documentos internos ou credenciais. O programa funciona offline.
 
-A importação aceita até 100.000 registros por padrão. Use `--max-registros 1000` para reduzir esse limite ou outro inteiro positivo para ajustá-lo. O limite conta registros CSV, não linhas físicas, e não limita o tamanho total em bytes. Ao excedê-lo, o programa retorna erro sem emitir relatório parcial.
+A importação aceita até 100.000 registros por padrão. Use `--max-registros 1000` para reduzir esse limite ou outro inteiro positivo para ajustá-lo. O limite conta registros CSV, não linhas físicas. Há também um limite independente de 10 MiB (10.485.760 bytes) por arquivo, incluindo BOM e quebras de linha. Use `--max-bytes 1048576` para configurar, por exemplo, 1 MiB. Ambos os limites devem ser inteiros positivos. Ao exceder qualquer limite, o programa retorna código 2 sem emitir relatório parcial. O limite de bytes não equivale a um limite total de memória do processo.
 
 ## English
 Independent offline deadline tracker for public administration. It classifies user-provided dates, not statutory deadlines. Contributions: see CONTRIBUTING.md. License: MIT.
