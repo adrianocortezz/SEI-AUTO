@@ -30,6 +30,15 @@ def parse_record_limit(value):
         raise argparse.ArgumentTypeError("Limite de registros deve ser um inteiro positivo.")
     return limit
 
+def parse_byte_limit(value):
+    try:
+        limit = int(value)
+    except ValueError:
+        raise argparse.ArgumentTypeError("Limite de bytes deve ser um inteiro positivo.") from None
+    if not 1 <= limit < sys.maxsize:
+        raise argparse.ArgumentTypeError("Limite de bytes fora do intervalo permitido.")
+    return limit
+
 def report(stream, today, warning=7, delimiter=",", *, max_records=100_000):
     if max_records < 1:
         raise ValueError("Limite de registros deve ser positivo.")
@@ -68,7 +77,7 @@ def main(argv=None):
                         help="Separador do CSV (padrão: vírgula)")
     parser.add_argument("--max-registros", type=parse_record_limit, default=100_000,
                         help="Limite de registros importados (padrão: 100000)")
-    parser.add_argument("--max-bytes", type=parse_record_limit, default=10 * 1024 * 1024,
+    parser.add_argument("--max-bytes", type=parse_byte_limit, default=10 * 1024 * 1024,
                         help="Limite de bytes importados (padrão: 10485760)")
     args = parser.parse_args(argv)
     try:
