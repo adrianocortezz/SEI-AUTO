@@ -3,7 +3,7 @@
 Status: proposal only; no protocol compatibility claimed. AI-assisted original drafting under repository MIT license.
 
 ## Constitution / Constituição local
-Synthetic data only; no SEI access, credentials, telemetry, external publication or network listeners. Reconcile with global constitution before implementation.
+Synthetic data only; no SEI access, credentials, telemetry, external publication or network listeners. Reconcile with global constitution before implementation. Draft reconciliation against PR #12 head `70c27487c0c78ee53accc7e2854b002cce667309` is recorded below; maintainer approval remains pending.
 Somente dados sintéticos; sem acesso SEI, credenciais, telemetria, publicação ou servidor de rede. Conciliar constituição global antes de implementar.
 
 ## Sources and licenses / Fontes e licenças
@@ -30,7 +30,8 @@ Prefer a pure adapter boundary and separate transport-specific layers over an HT
 
 ## Tasks
 - [x] Draft independent local specification and proposed acceptance matrix.
-- [ ] Reconcile global constitution and PR #8.
+- [x] Inspect proposed global constitution C1–C6 and PR #8 descriptor; record draft reconciliation.
+- [ ] Obtain approval of global constitution and stable PR #8 contract before implementation.
 - [ ] Review protocol documentation and licenses.
 - [ ] Implement and test approved schemas and adapters.
 - [ ] Verify compatibility and packaging.
@@ -46,3 +47,8 @@ Prefer a pure adapter boundary and separate transport-specific layers over an HT
 
 ## Verify / Verificação
 Proposal inspected against PR #8 source and local SDD; no implementation, test execution or protocol conformance claimed. CI pending. / Proposta documental; sem execução de testes ou conformidade comprovada.
+
+## Draft governance reconciliation / Conciliação preliminar (2026-12-06)
+Reviewed PR #12 constitution at `70c27487c0c78ee53accc7e2854b002cce667309` and PR #8 descriptor at `c4fd533a39cedc476508a3958504670c6ee405bf`. C1: original MIT documentation, no external reuse. C2–C3: synthetic offline discovery only, no credentials or listeners; fixed errors must not echo input. C4: R1–R5 and acceptance matrix retained. C5: existing PR #11 only; exact-head CI evidence required. C6: no release or publication. G4: consume approved API only. No conflict identified at proposal level; approval is not implied.
+
+Conciliação preliminar: C1–C6 e G4 compatíveis com a proposta; aprovação e revisão de protocolos/licenças ainda pendentes. Não iniciar implementação antes da aprovação do contrato. Testes sintéticos planejados: verificar os quatro campos do descritor v1 (`contract_version`, `mode`, `sei_access`, `external_publishing`), rejeitar operações desconhecidas e entradas acima de limite a definir, sem ecoar conteúdo. Sem execução de testes nesta alteração documental. Assistência de IA: ChatGPT.
