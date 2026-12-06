@@ -46,9 +46,18 @@ Prefer a pure adapter boundary and separate transport-specific layers over an HT
 | R5 | Review bilingual instructions and run version-specific compatibility tests |
 
 ## Verify / Verificação
-Proposal inspected against PR #8 source and local SDD; no implementation, test execution or protocol conformance claimed. CI pending. / Proposta documental; sem execução de testes ou conformidade comprovada.
+Proposal inspected against PR #8 source and local SDD; no implementation, test execution or protocol conformance claimed. Historical regression CI: [Tests #86](https://github.com/adrianocortezz/SEI-AUTO/actions/runs/47650437675) at `346bf3be7b2df591d498de5d2cceee67311479e6`, as recorded in PR #11; not adapter conformance. CI for subsequent changes pending. / CI histórico de regressão registrado no PR #11; sem conformidade comprovada.
 
 ## Draft governance reconciliation / Conciliação preliminar (2026-12-06)
 Reviewed PR #12 constitution at `70c27487c0c78ee53accc7e2854b002cce667309` and PR #8 descriptor at `c4fd533a39cedc476508a3958504670c6ee405bf`. C1: original MIT documentation, no external reuse. C2–C3: synthetic offline discovery only, no credentials or listeners; fixed errors must not echo input. C4: R1–R5 and acceptance matrix retained. C5: existing PR #11 only; exact-head CI evidence required. C6: no release or publication. G4: consume approved API only. No conflict identified at proposal level; approval is not implied.
 
 Conciliação preliminar: C1–C6 e G4 compatíveis com a proposta; aprovação e revisão de protocolos/licenças ainda pendentes. Não iniciar implementação antes da aprovação do contrato. Testes sintéticos planejados: verificar os quatro campos do descritor v1 (`contract_version`, `mode`, `sei_access`, `external_publishing`), rejeitar operações desconhecidas e entradas acima de limite a definir, sem ecoar conteúdo. Sem execução de testes nesta alteração documental. Assistência de IA: ChatGPT.
+
+## Proposed bounded acceptance criteria / Critérios de aceitação propostos
+Independent of transport selection; subject to contract review. No runtime implementation in this change.
+- R2/R4: accept only the discovery operation with no arguments; unknown operation, unexpected arguments, invalid UTF-8, invalid JSON and duplicate keys must fail closed. Transport-specific envelopes and error codes remain undecided.
+- R4: candidate maximum inbound message size 4096 bytes, measured before decoding; test exactly 4096 and 4097 bytes using synthetic padding. Reject oversized input without retaining or echoing it. Limit nesting to 16 levels before recursive processing; test levels 16 and 17. These are proposed local limits, not protocol requirements.
+- R1/R2: compare the exact four descriptor fields and types, verify fresh results, and assert no filesystem or network access during discovery. No real SEI fixtures.
+- R3/R5: manual n8n fixture remains data-only; no executable nodes, imports into live instances or compatibility claims. MCP lifecycle and framing require separate version-specific review.
+
+Proposta: limite de 4096 bytes antes da decodificação e profundidade de 16 níveis; testar os limites e o primeiro valor excedente. Rejeitar JSON inválido, chaves duplicadas, argumentos inesperados e operações desconhecidas, sem ecoar entrada. Fixture n8n somente dados. Limites sujeitos à revisão; não são exigências dos protocolos. Nenhum teste de adaptador executado. Assistência de IA: ChatGPT.
