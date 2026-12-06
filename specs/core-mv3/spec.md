@@ -13,12 +13,13 @@ No real SEI 4/5 selectors or adapters yet; future contract must be approved sepa
 ## Plan
 Add extension/manifest.json and extension/popup.html, independent of Python CLI. Add standard-library unittest under tests; existing CI should discover it.
 ## Tasks
-- [ ] Implement R1/R2.
-- [ ] Implement R3 and run tests.
-- [ ] Review CI and reconcile global constitution.
+- [x] Implement R1/R2.
+- [x] Implement R3 and run tests.
+- [x] Review CI for implementation commit.
+- [ ] Reconcile global constitution before merge.
 ## ADR-001
 Choose static popup over content injection to establish least-privilege baseline without assumptions about SEI hosts. No JS, CSS dependencies or network.
 ## Requirement-test matrix
 R1 -> test_manifest_allowlist; R2 -> test_popup_semantics; R3 -> both tests discovered by unittest.
 ## Verify
-Pending implementation and execution. No claim of browser compatibility or real SEI validation.
+Implementation: extension/manifest.json, extension/popup.html and the static unittest file in PR #9. CI evidence for implementation head 8b1e77e1077ff907adab547e2f19bc0186ce762a: [Tests](https://github.com/adrianocortezz/SEI-AUTO/actions/runs/47596888978) completed successfully, including unittest discovery on Python 3.10–3.14 and installed-command package smoke test. [Package distribution](https://github.com/adrianocortezz/SEI-AUTO/actions/runs/47596888953) completed successfully. Individual test log lines not inspected. This evidence applies to the implementation head, not subsequent commits. No claim of browser compatibility, accessibility conformance or real SEI validation.
