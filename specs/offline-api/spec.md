@@ -30,7 +30,8 @@ Função pura em vez de framework web: evita exposição de rede e acoplamento p
 - [x] Define scope, source inventory, requirements and ADR.
 - [x] Implement descriptor and synthetic tests.
 - [x] Verify test execution and packaging at the implementation commit.
-- [ ] Reconcile global SDD and review before merge.
+- [x] Inspect proposed global constitution and reconcile local scope (review below).
+- [ ] Obtain maintainer approval, audit build dependencies and verify combined integration before merge.
 
 ## Requirement-test matrix / Matriz requisito-teste
 | Requirement | Evidence / Evidência |
@@ -48,3 +49,10 @@ Função pura em vez de framework web: evita exposição de rede e acoplamento p
 Verified on 2026-12-06 UTC at implementation head `abc435a349dad07adc591042c544ae1250d61038`: [Tests #61](https://github.com/adrianocortezz/SEI-AUTO/actions/runs/47543612385) and [Package distribution #18](https://github.com/adrianocortezz/SEI-AUTO/actions/runs/47543612387) both completed successfully. Source and test inspection confirms R1–R4; runtime dependencies are empty in pyproject.toml. No local test execution or individual CI job-log inspection claimed. Global constitution reconciliation, build dependency license audit and combined integration remain pending. CI for this documentation update is separate.
 
 Verificado em 06/12/2026 UTC no commit de implementação acima: ambos os workflows concluídos com sucesso. Inspeção do código e testes confirma R1–R4; sem dependências de execução. Sem alegação de execução local ou inspeção individual dos logs. Conciliação global, auditoria de licença das dependências de build e integração conjunta pendentes. CI desta atualização documental é separado. Atualização assistida por ChatGPT.
+
+## Latest head evidence / Evidência do head anterior à conciliação
+On 2026-12-06, GitHub Actions returned success for both [Tests #69](https://github.com/adrianocortezz/SEI-AUTO/actions/runs/47604730318) and [Package distribution #20](https://github.com/adrianocortezz/SEI-AUTO/actions/runs/47604730276) for PR #8 head `c4fd533a39cedc476508a3958504670c6ee405bf`. This supersedes the older implementation-head evidence for that revision only; CI for this documentation commit is not yet verified. No individual logs inspected.
+
+Draft constitution PR #12 (`70c27487c0c78ee53accc7e2854b002cce667309`, `.specify/memory/constitution.md`) inspected: C1–C3 match independent MIT, synthetic and offline scope; C4 matches R1–R4 and matrix; C5 requires exact-head CI and review; C6 prohibits release without approval. G2 combined integration remains pending; G4 requires approved API before adapters. No approval implied. Build metadata still permits `setuptools>=77`; actual resolved version and license remain unverified. No runtime change.
+
+Em 06/12/2026, os dois workflows acima retornaram sucesso para o SHA indicado, não para esta alteração documental. Conciliação preliminar C1–C6/G2/G4 realizada; aprovação, auditoria de build e integração conjunta pendentes. Sem inspeção de logs individuais ou alteração de runtime. Assistência de IA: ChatGPT.
