@@ -16,7 +16,7 @@ Review this contract with integration and functional fronts; then implement pure
 ## Tasks
 - [x] Propose boundary and acceptance matrix.
 - [ ] Review with orchestration and functional front.
-- [ ] Reconcile global constitution.
+- [x] Compare local proposal against proposed global C1–C6 (PR #12); final approval remains pending.
 - [ ] Implement approved contract and run synthetic tests.
 - [ ] Verify CI and record exact commit evidence.
 ## Implement
@@ -32,3 +32,6 @@ Use explicit synthetic profiles and pure normalization before DOM integration. R
 | A4 | Frozen fixture remains unchanged; no browser globals or I/O required |
 ## Verify
 Reviewed PR #9 shell and PR #10 functional inventory and main tree on 2026-12-06. No adapter tests executed; contract not approved. Existing shell CI is not evidence for this proposal.
+
+## Global reconciliation — 2026-12-06
+Reviewed proposed [global constitution PR #12](https://github.com/adrianocortezz/SEI-AUTO/pull/12), blob `91bcb03a521fe65ec8ef9b3e9e9890108feea930`. C1: original MIT, no external code. C2: invented fixtures only. C3: pure offline boundary, fixed errors and bounded inputs. C4: A1–A4 and planned acceptance matrix; no real compatibility claim. C5: existing exclusive PR #9, exact-head CI required after implementation. C6: DOM isolation and accessibility remain separate gates before browser integration. G3 explicitly leaves schema and limits pending review. No conflict identified at specification level; this is not approval. Request joint review of A1–A4, field vocabulary and limits with #10 before runtime work.
