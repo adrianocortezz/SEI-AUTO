@@ -46,3 +46,19 @@ Usar um módulo por capacidade compartilhada, não um clone por extensão. Separ
 | F08 | Fonte primária e licença registradas ou explicitamente desconhecidas |
 ## Verify
 Revisão documental das fontes S1–S4 em 2026-12-06; S5 pendente. Nenhum teste funcional executado, CI a verificar após PR. Não constitui validação SEI 4/5.
+
+## Clarify — revisão funcional do contrato A1–A4 (2026-12-06)
+Referência: PR #9, adapter-contract.md blob 3083a20394083f05381ae5e2ffbce90b339066d3. A frente funcional considera a proposta suficiente para planejar F01/F02/F04, sem aprovar integração ou presumir compatibilidade real. IDs opacos e comparação exata; títulos texto puro; estados pending/active/closed/unknown; limites propostos 1000 registros, 64/256 unidades UTF-16. Duplicatas na entrada são erro do adaptador, enquanto favoritos repetidos devem ser idempotentes. F03/F05 permanecem fora deste contrato.
+### Casos sintéticos propostos (não executados)
+| Caso | Entrada fictícia | Resultado esperado |
+|---|---|---|
+| F01-T1 | Registros a: Alfa/active, b: Beta/unknown; filtro state=unknown | somente b, entrada intacta |
+| F02-T1 | mesmos registros | grupos active:[a], unknown:[b], sem perda ou duplicação |
+| F04-T1 | favoritos vazios; adicionar a duas vezes | conjunto contendo apenas a |
+| F04-T2 | favoritos contendo a; remover a duas vezes | conjunto vazio |
+| F02-T2 | lista vazia | nenhum registro nos quatro grupos |
+### Tasks adicionais
+- [x] Revisar suficiência funcional da proposta A1–A4 e distinguir deduplicação de favoritos da rejeição de IDs duplicados.
+- [ ] Núcleo e orquestração confirmarem contrato e semântica dos filtros; depois implementar casos acima em módulo puro.
+### Verify adicional
+Revisão documental do blob indicado; casos são critérios planejados, não resultados de testes. Nenhum runtime alterado. Assistência de IA: ChatGPT.
