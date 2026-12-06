@@ -28,12 +28,12 @@ Função pura em vez de framework web: evita exposição de rede e acoplamento p
 
 ## Tasks / Tarefas
 - [x] Define scope, source inventory, requirements and ADR.
-- [ ] Implement descriptor and synthetic tests.
-- [ ] Verify test execution and packaging.
+- [x] Implement descriptor and synthetic tests.
+- [x] Verify test execution and packaging at the implementation commit.
 - [ ] Reconcile global SDD and review before merge.
 
 ## Requirement-test matrix / Matriz requisito-teste
-| Requirement | Evidence planned |
+| Requirement | Evidence / Evidência |
 | --- | --- |
 | R1 | test_descriptor, test_fresh_result |
 | R2 | test_descriptor |
@@ -45,4 +45,6 @@ Função pura em vez de framework web: evita exposição de rede e acoplamento p
 `describe_capabilities()` returns metadata only / retorna somente metadados.
 
 ## Verify / Verificação
-Pending actual test execution; no CI success claimed. / Execução pendente; nenhum sucesso de CI alegado.
+Verified on 2026-12-06 UTC at implementation head `abc435a349dad07adc591042c544ae1250d61038`: [Tests #61](https://github.com/adrianocortezz/SEI-AUTO/actions/runs/47543612385) and [Package distribution #18](https://github.com/adrianocortezz/SEI-AUTO/actions/runs/47543612387) both completed successfully. Source and test inspection confirms R1–R4; runtime dependencies are empty in pyproject.toml. No local test execution or individual CI job-log inspection claimed. Global constitution reconciliation, build dependency license audit and combined integration remain pending. CI for this documentation update is separate.
+
+Verificado em 06/12/2026 UTC no commit de implementação acima: ambos os workflows concluídos com sucesso. Inspeção do código e testes confirma R1–R4; sem dependências de execução. Sem alegação de execução local ou inspeção individual dos logs. Conciliação global, auditoria de licença das dependências de build e integração conjunta pendentes. CI desta atualização documental é separado. Atualização assistida por ChatGPT.
