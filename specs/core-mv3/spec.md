@@ -20,6 +20,9 @@ Add extension/manifest.json and extension/popup.html, independent of Python CLI.
 ## ADR-001
 Choose static popup over content injection to establish least-privilege baseline without assumptions about SEI hosts. No JS, CSS dependencies or network.
 ## Requirement-test matrix
-R1 -> test_manifest_allowlist; R2 -> test_popup_semantics; R3 -> both tests discovered by unittest.
+R1 -> test_manifest_allowlist; R2 -> test_popup_semantics; R3 -> both tests discovered by unittest, including synthetic rejection of duplicate attributes, self-closing tags, mismatched nesting and unmatched closing tags; the actual popup must have an empty parser stack and expected DOCTYPE.
 ## Verify
 Implementation: extension/manifest.json, extension/popup.html and the static unittest file in PR #9. CI evidence for implementation head 8b1e77e1077ff907adab547e2f19bc0186ce762a: [Tests](https://github.com/adrianocortezz/SEI-AUTO/actions/runs/47596888978) completed successfully, including unittest discovery on Python 3.10–3.14 and installed-command package smoke test. [Package distribution](https://github.com/adrianocortezz/SEI-AUTO/actions/runs/47596888953) completed successfully. Individual test log lines not inspected. This evidence applies to the implementation head, not subsequent commits. No claim of browser compatibility, accessibility conformance or real SEI validation.
+
+### Regression verification — 2026-12-07
+Head `2e5a506ebd1d41e25361a3c125df7d94292ccb4a`: [Tests](https://github.com/adrianocortezz/SEI-AUTO/actions/runs/47816388065) and [Package distribution](https://github.com/adrianocortezz/SEI-AUTO/actions/runs/47816387908) both completed successfully. Static parser checks cover the R3 negative cases listed above. Workflow conclusions inspected; individual logs and browser behavior not verified. No adapter contract approval inferred. AI-assisted documentation, MIT.
