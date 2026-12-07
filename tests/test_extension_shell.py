@@ -21,17 +21,22 @@ class ExtensionShellTests(unittest.TestCase):
                 super().__init__()
                 self.tags = []
                 self.ends = []
+                self.stack = []
                 self.declarations = []
 
             def handle_starttag(self, tag, attrs):
                 if len(attrs) != len(dict(attrs)):
                     raise ValueError("duplicate HTML attribute")
                 self.tags.append((tag, dict(attrs)))
+                if tag != "meta":
+                    self.stack.append(tag)
 
             def handle_startendtag(self, tag, attrs):
                 raise ValueError("unexpected self-closing tag")
 
             def handle_endtag(self, tag):
+                if not self.stack or self.stack.pop() != tag:
+                    raise ValueError("incorrect HTML nesting")
                 self.ends.append(tag)
 
             def handle_decl(self, decl):
@@ -41,9 +46,10 @@ class ExtensionShellTests(unittest.TestCase):
         html = (ROOT / "popup.html").read_text(encoding="utf-8")
         parser.feed(html)
         parser.close()
+        self.assertEqual(parser.stack, [])
         self.assertEqual(parser.declarations, ["doctype html"])
         self.assertEqual(parser.ends, ["title", "head", "h1", "p", "main", "body", "html"])
-        for invalid in ('<html lang="pt-BR" lang="en">', "<main/>"):
+        for invalid in ('<html lang="pt-BR" lang="en">', "<main/>", "<main><p></main></p>", "</main>"):
             with self.subTest(invalid=invalid), self.assertRaises(ValueError):
                 Parser().feed(invalid)
         self.assertEqual([tag for tag, _ in parser.tags],
