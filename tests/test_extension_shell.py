@@ -20,13 +20,32 @@ class ExtensionShellTests(unittest.TestCase):
             def __init__(self):
                 super().__init__()
                 self.tags = []
+                self.ends = []
+                self.declarations = []
 
             def handle_starttag(self, tag, attrs):
+                if len(attrs) != len(dict(attrs)):
+                    raise ValueError("duplicate HTML attribute")
                 self.tags.append((tag, dict(attrs)))
+
+            def handle_startendtag(self, tag, attrs):
+                raise ValueError("unexpected self-closing tag")
+
+            def handle_endtag(self, tag):
+                self.ends.append(tag)
+
+            def handle_decl(self, decl):
+                self.declarations.append(decl.lower())
 
         parser = Parser()
         html = (ROOT / "popup.html").read_text(encoding="utf-8")
         parser.feed(html)
+        parser.close()
+        self.assertEqual(parser.declarations, ["doctype html"])
+        self.assertEqual(parser.ends, ["title", "head", "h1", "p", "main", "body", "html"])
+        for invalid in ('<html lang="pt-BR" lang="en">', "<main/>"):
+            with self.subTest(invalid=invalid), self.assertRaises(ValueError):
+                Parser().feed(invalid)
         self.assertEqual([tag for tag, _ in parser.tags],
                          ["html", "head", "meta", "title", "body", "main", "h1", "p"])
         self.assertEqual(dict(parser.tags)["html"], {"lang": "pt-BR"})
