@@ -23,3 +23,18 @@ class DeadlineTests(unittest.TestCase):
     def test_negative_warning(self):
         with self.assertRaises(ValueError):
             report(io.StringIO("id,vencimento\n"),TODAY,-1)
+
+    # AI-assisted regression tests of the existing MIT CLI, not a new adapter contract.
+    def test_zero_warning(self):
+        self.assertEqual(classify(date(2026,12,2), TODAY, 0), "em_dia")
+        self.assertEqual(classify(TODAY, TODAY, 0), "vence_hoje")
+
+    def test_leap_year_boundary(self):
+        reference = date(2028,2,28)
+        due = date(2028,3,1)
+        self.assertEqual(classify(due, reference, 2), "proximo")
+        self.assertEqual(classify(due, reference, 1), "em_dia")
+
+    def test_classify_negative_warning(self):
+        with self.assertRaisesRegex(ValueError, "^Janela de alerta negativa[.]$"):
+            classify(TODAY, TODAY, -1)
