@@ -3,15 +3,36 @@ import json
 from pathlib import Path
 import unittest
 
+def reject_duplicate_keys(pairs):
+    """Reject ambiguous JSON objects, including nested manifest objects."""
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError("duplicate manifest key")
+        result[key] = value
+    return result
+
+
 ROOT = Path(__file__).resolve().parents[1] / "extension"
 
 
 class ExtensionShellTests(unittest.TestCase):
     def test_manifest_allowlist(self):
-        manifest = json.loads((ROOT / "manifest.json").read_text(encoding="utf-8"))
+        manifest = json.loads(
+            (ROOT / "manifest.json").read_text(encoding="utf-8"),
+            object_pairs_hook=reject_duplicate_keys,
+        )
         self.assertEqual(set(manifest), {"manifest_version", "name", "version", "action"})
         self.assertEqual(manifest["manifest_version"], 3)
         self.assertEqual(manifest["action"], {"default_popup": "popup.html"})
+
+    def test_manifest_duplicate_keys(self):
+        for invalid in (
+            '{"manifest_version": 2, "manifest_version": 3}',
+            '{"action": {"default_popup": "other.html", "default_popup": "popup.html"}}',
+        ):
+            with self.subTest(invalid=invalid), self.assertRaises(ValueError):
+                json.loads(invalid, object_pairs_hook=reject_duplicate_keys)
 
     def test_popup_semantics(self):
         from html.parser import HTMLParser
