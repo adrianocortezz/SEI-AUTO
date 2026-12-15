@@ -1,3 +1,5 @@
+import {Documents, Tasks} from "./session.mjs";
+let documents = new Documents();
 import {normalize, board, states, deadline, differences} from "./core.mjs";
 const el = id => document.getElementById(id);
 const stars = new Set();
@@ -10,7 +12,8 @@ for (const [key,label] of Object.entries(states)) el("filter").add(new Option(la
 function render(focusId) {
   const container = el("board");
   container.replaceChildren();
-  const groups = board(rows, el("query").value, el("filter").value, stars, el("only").checked);
+  const visible = el("pending").checked ? rows.filter(row => row.tasks?.pending) : rows;
+  const groups = board(visible, el("query").value, el("filter").value, stars, el("only").checked);
   for (const [state,items] of Object.entries(groups)) {
     if (!items.length) continue;
     const heading = document.createElement("h2");
@@ -36,13 +39,13 @@ function render(focusId) {
       project.value = item.project || "";
       project.oninput = () => { item.project = project.value; };
       card.append(star,title,project);
-      container.append(card);
+      container.append(card, taskPanel(item));
       if (focusId === item.id) star.focus();
     }
   }
   if (!container.childElementCount) container.textContent = "Nenhum resultado";
 }
-for (const id of ["query","filter","only"]) el(id).oninput = () => render();
+for (const id of ["query","filter","only","pending"]) el(id).oninput = () => render();
 el("load").onclick = async () => {
   const file = el("file").files[0];
   const profile = el("profile").value;
@@ -52,6 +55,8 @@ el("load").onclick = async () => {
     const text = new TextDecoder("utf-8",{fatal:true}).decode(await file.arrayBuffer());
     rows = normalize(profile, JSON.parse(text));
     stars.clear();
+    resetIndex();
+    el("pending").checked = false;
     el("query").value = el("filter").value = "";
     el("only").checked = false;
     render();
@@ -67,4 +72,102 @@ el("ref").oninput = el("due").oninput = () => {
 el("compare").onclick = () => {
   el("diff").textContent = differences(el("left").value,el("right").value).join("\n") || "Textos iguais";
 };
+function button(label, action) {
+  const node = document.createElement("button");
+  node.textContent = label;
+  node.onclick = action;
+  return node;
+}
+
+function entry() {
+  const node = document.createElement("div");
+  node.className = "entry";
+  return node;
+}
+
+function taskPanel(item) {
+  const tasks = item.tasks ??= new Tasks();
+  const panel = document.createElement("details");
+  const summary = document.createElement("summary");
+  const list = document.createElement("div");
+  const input = document.createElement("input");
+  input.maxLength = 120;
+  input.placeholder = "Nova demanda";
+  input.setAttribute("aria-label", "Nova demanda " + item.id);
+  const message = document.createElement("output");
+  function update() {
+    summary.textContent = "Demandas em aberto · " + tasks.pending;
+    list.replaceChildren();
+    for (const task of tasks.items) {
+      const line = entry();
+      const label = document.createElement("label");
+      const check = document.createElement("input");
+      check.type = "checkbox";
+      check.checked = task.done;
+      check.onchange = () => {
+        task.done = check.checked;
+        if (el("pending").checked && !tasks.pending) render();
+        else {
+          summary.textContent = "Demandas em aberto · " + tasks.pending;
+        }
+      };
+      label.append(check, task.title);
+      line.append(label, button("Excluir", () => {
+        tasks.remove(task);
+        if (el("pending").checked && !tasks.pending) render();
+        else update();
+      }));
+      list.append(line);
+    }
+  }
+  panel.append(summary, list, input, button("Adicionar", () => {
+    try {
+      tasks.add(input.value);
+      input.value = message.value = "";
+      update();
+      input.focus();
+    } catch { message.value = "Informe um texto. Limite de 20 demandas."; }
+  }), message);
+  update();
+  return panel;
+}
+
+function renderIndex() {
+  const index = el("index");
+  index.replaceChildren();
+  for (const [name,text] of documents.search(el("search").value)) {
+    const line = entry();
+    const title = document.createElement("span");
+    title.textContent = name;
+    function load(id) {
+      el(id).value = text;
+      el("diff").textContent = "";
+    }
+    line.append(title, button("Original", () => load("left")),
+      button("Revisão", () => load("right")), button("Remover", () => {
+        documents.remove(name);
+        el("message").value = "Removido do índice. Cópias no comparador permanecem.";
+        renderIndex();
+      }));
+    index.append(line);
+  }
+}
+
+function resetIndex() {
+  documents = new Documents();
+  for (const id of ["name","text","search","left","right","message"]) el(id).value = "";
+  el("diff").textContent = "";
+  renderIndex();
+}
+
+el("save").onclick = () => {
+  try {
+    documents.add(el("name").value, el("text").value);
+    el("name").value = el("text").value = el("search").value = "";
+    el("message").value = "Documento indexado.";
+    renderIndex();
+  } catch { el("message").value = "Confira nome único e conteúdo. Limite de 40 documentos."; }
+};
+el("left").oninput = el("right").oninput = () => { el("diff").textContent = ""; };
+el("search").oninput = renderIndex;
 render();

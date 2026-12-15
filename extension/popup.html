@@ -14,12 +14,18 @@
 <input id="query" aria-label="Busca" placeholder="Título, ID ou projeto">
 <select id="filter" aria-label="Estado"><option value="">Todos</option></select>
 <label><input type="checkbox" id="only"> Favoritos</label>
+<label><input type="checkbox" id="pending"> Com demandas abertas</label>
 <div id="board"></div>
 <details><summary>Conferir prazo</summary>
 <label>Referência <input type="date" id="ref"></label>
 <label>Vencimento <input type="date" id="due"></label>
 <output id="result"></output></details>
-<details><summary>Comparar textos por linha</summary>
+<details id="documents"><summary>Documentos e comparação por linha</summary>
+<input id="name" maxlength="80" placeholder="Nome único" aria-label="Nome do documento">
+<textarea id="text" maxlength="8192" placeholder="Texto sintético" aria-label="Conteúdo"></textarea>
+<button id="save">Indexar</button><output id="message"></output>
+<input id="search" placeholder="Nome ou conteúdo" aria-label="Buscar documento">
+<div id="index"></div><p>Selecione original e revisão ou escreva nos campos.</p>
 <textarea id="left" maxlength="8192" aria-label="Original"></textarea>
 <textarea id="right" maxlength="8192" aria-label="Revisão"></textarea>
 <button id="compare">Comparar</button><pre id="diff"></pre></details>

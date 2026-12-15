@@ -32,3 +32,30 @@ test("F03/05", () => {
   assert.throws(()=>deadline("2025-02-29","2025-02-28"),/DATE/);
   assert.deepEqual(differences("a\nb","a\nc"),["2  − b  + c"]);
 });
+
+import {Documents, Tasks} from "../extension/session.mjs";
+test("F05 index limits and search", () => {
+  const docs = new Documents();
+  docs.add(" Doc ", " Texto A ");
+  assert.throws(() => docs.add("Doc","secret"), /LIMIT/);
+  assert.throws(() => docs.add("x","a".repeat(8193)), /INVALID/);
+  assert.deepEqual(docs.search("texto"), [["Doc"," Texto A "]]);
+  docs.remove("Doc");
+  for (let i=0; i<40; i++) docs.add(String(i),"a".repeat(8192));
+  assert.throws(() => docs.add("extra","x"), /LIMIT/);
+  assert.equal(docs.search("").length,40);
+});
+test("F06 local tasks", () => {
+  const tasks = new Tasks();
+  assert.throws(() => tasks.add(" "), /INVALID/);
+  assert.throws(() => tasks.add("a".repeat(121)), /INVALID/);
+  for (let i=0; i<20; i++) tasks.add("task");
+  assert.throws(() => tasks.add("extra"), /LIMIT/);
+  const task = tasks.items[0];
+  task.done = true;
+  assert.equal(tasks.pending,19);
+  task.done = false;
+  assert.equal(tasks.pending,20);
+  tasks.remove(task);
+  assert.equal(tasks.items.length,19);
+});
