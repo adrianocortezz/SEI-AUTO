@@ -1,5 +1,26 @@
 <!doctype html>
 <html lang="pt-BR">
-<head><meta charset="utf-8"><title>SEI-AUTO</title></head>
-<body><main><h1>SEI-AUTO</h1><p>Protótipo offline. Não acessa o SEI.</p></main></body>
-</html>
+<head><meta charset="utf-8"><title>SEI-AUTO</title>
+<link rel="stylesheet" href="popup.css">
+<script type="module" src="popup.mjs"></script></head>
+<body><main>
+<h1>SEI-AUTO</h1>
+<p>Somente dados sintéticos · Tudo é descartado ao fechar.</p>
+<details><summary>Importar JSON local</summary>
+<select id="profile" aria-label="Perfil"><option>fixture-v4</option><option>fixture-v5</option></select>
+<input type="file" id="file" accept=".json" aria-label="Arquivo sintético">
+<button id="load">Importar</button></details>
+<p id="notice" role="status"></p>
+<input id="query" aria-label="Busca" placeholder="Título, ID ou projeto">
+<select id="filter" aria-label="Estado"><option value="">Todos</option></select>
+<label><input type="checkbox" id="only"> Favoritos</label>
+<div id="board"></div>
+<details><summary>Conferir prazo</summary>
+<label>Referência <input type="date" id="ref"></label>
+<label>Vencimento <input type="date" id="due"></label>
+<output id="result"></output></details>
+<details><summary>Comparar textos por linha</summary>
+<textarea id="left" maxlength="8192" aria-label="Original"></textarea>
+<textarea id="right" maxlength="8192" aria-label="Revisão"></textarea>
+<button id="compare">Comparar</button><pre id="diff"></pre></details>
+</main></body></html>

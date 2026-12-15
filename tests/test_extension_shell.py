@@ -49,7 +49,7 @@ class ExtensionShellTests(unittest.TestCase):
                 if len(attrs) != len(dict(attrs)):
                     raise ValueError("duplicate HTML attribute")
                 self.tags.append((tag, dict(attrs)))
-                if tag != "meta":
+                if tag not in {"meta","input","link"}:
                     self.stack.append(tag)
 
             def handle_startendtag(self, tag, attrs):
@@ -69,15 +69,17 @@ class ExtensionShellTests(unittest.TestCase):
         parser.close()
         self.assertEqual(parser.stack, [])
         self.assertEqual(parser.declarations, ["doctype html"])
-        self.assertEqual(parser.ends, ["title", "head", "h1", "p", "main", "body", "html"])
         for invalid in ('<html lang="pt-BR" lang="en">', "<main/>", "<main><p></main></p>", "</main>"):
             with self.subTest(invalid=invalid), self.assertRaises(ValueError):
                 Parser().feed(invalid)
-        self.assertEqual([tag for tag, _ in parser.tags],
-                         ["html", "head", "meta", "title", "body", "main", "h1", "p"])
         self.assertEqual(dict(parser.tags)["html"], {"lang": "pt-BR"})
         self.assertEqual(dict(parser.tags)["meta"], {"charset": "utf-8"})
+        self.assertEqual(parser.ends[-3:], ["main", "body", "html"])
+        self.assertEqual([a for t, a in parser.tags if t == "script"],
+                         [{"type": "module", "src": "popup.mjs"}])
         for tag, attrs in parser.tags:
-            if tag not in {"html", "meta"}:
-                self.assertEqual(attrs, {})
-        self.assertIn("Protótipo offline. Não acessa o SEI.", html)
+            self.assertIn(tag, "html head title meta link script body main h1 p details summary select option input button label div output textarea pre".split())
+            for attr, value in attrs.items():
+                self.assertFalse(attr.startswith("on"))
+                if attr in ("src", "href"):
+                    self.assertIn(value, ("popup.mjs", "popup.css"))
