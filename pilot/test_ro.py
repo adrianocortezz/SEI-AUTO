@@ -1,0 +1,63 @@
+"""Offline Chromium harness. Intercept every request, simulate the MV3 API."""
+from pathlib import Path
+import json
+from zipfile import ZipFile
+from playwright.sync_api import sync_playwright
+
+origin = "https://sei.sistemas.ro.gov.br"
+valid = origin + "/sei/controlador.php?acao=procedimento_controlar"
+with ZipFile(Path(__file__).resolve().parents[1] / "dist/SEI-AUTO-RO-1.1.1.zip") as z:
+    files = {name: z.read(name) for name in z.namelist()}
+manifest = json.loads(files["manifest.json"])
+assert manifest["permissions"] == ["activeTab", "scripting"]
+assert not {"host_permissions", "content_scripts", "background"} & manifest.keys()
+
+
+def intercept(route):
+    name = route.request.url.split("/")[-1]
+    if route.request.url == "https://popup.invalid/" + name and name in files:
+        mime = {"mjs": "text/javascript", "html": "text/html", "css": "text/css"}
+        route.fulfill(body=files[name], content_type=mime[name.split(".")[-1]] + "; charset=utf-8")
+    else:
+        route.fulfill(body="<html></html>", content_type="text/html")
+
+
+with sync_playwright() as pw:
+    browser = pw.chromium.launch(executable_path="/usr/bin/chromium")
+    context = browser.new_context(service_workers="block")
+    context.route("**/*", intercept)
+    popup = context.new_page()
+    popup.goto("https://popup.invalid/popup.html")
+    for url in [origin + "/sip/login.php", valid + "&acao=x", valid.replace("https:", "http:"),
+                valid.replace("gov.br", "gov.br.invalid"), valid.replace("controlador", "outro")]:
+        popup.evaluate("""url => {
+          window.calls = 0;
+          chrome.tabs = {query:async()=>[{url,id:1}]};
+          chrome.scripting = {executeScript:async()=>{window.calls++; return []}};
+        }""", url)
+        popup.click("#ro-check")
+        assert popup.evaluate("window.calls") == 0
+        assert "Controle de Processos" in popup.inner_text("#ro-status")
+    page = context.new_page()
+    page.goto(valid)
+    function = popup.evaluate("async () => (await import('./ro.mjs')).inspectStructure.toString()")
+    for i in range(4):
+        html = ('<table id="tblProcessosRecebidos"><tr><td>PRIVATE</td></tr></table>' if i & 1 else "")
+        html += '<table id="tblProcessosGerados"></table>' if i & 2 else ""
+        page.set_content(html)
+        result = page.evaluate("(" + function + ")()")
+        assert result == dict(received=bool(i & 1), generated=bool(i & 2))
+    page.set_content('<input type="password">')
+    assert page.evaluate("(" + function + ")()") is None
+    popup.evaluate("""([url,result]) => {
+      chrome.tabs = {query:async()=>[{url,id:1}]};
+      chrome.scripting = {executeScript:async opts => {
+        if (opts.target.tabId !== 1 || opts.target.frameIds[0] !== 0 || opts.world !== 'ISOLATED')
+          throw Error();
+        return [{frameId:0,result}];
+      }};
+    }""", [valid, result])
+    popup.click("#ro-check")
+    assert popup.inner_text("#ro-status").count("presente") == 2
+    browser.close()
+    print("RO pilot passed with intercepted pages and simulated MV3 APIs")
