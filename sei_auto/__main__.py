@@ -1,6 +1,7 @@
 import argparse
 import csv
 from datetime import date
+import io
 import json
 import sys
 
@@ -29,7 +30,27 @@ def parse_today(value):
     except ValueError as exc:
         raise argparse.ArgumentTypeError(str(exc)) from None
 
-def report(stream, today, warning=7, delimiter=","):
+def parse_record_limit(value):
+    try:
+        limit = int(value)
+    except ValueError:
+        raise argparse.ArgumentTypeError("Limite de registros deve ser um inteiro positivo.") from None
+    if limit < 1:
+        raise argparse.ArgumentTypeError("Limite de registros deve ser um inteiro positivo.")
+    return limit
+
+def parse_byte_limit(value):
+    try:
+        limit = int(value)
+    except ValueError:
+        raise argparse.ArgumentTypeError("Limite de bytes deve ser um inteiro positivo.") from None
+    if not 1 <= limit < sys.maxsize:
+        raise argparse.ArgumentTypeError("Limite de bytes fora do intervalo permitido.")
+    return limit
+
+def report(stream, today, warning=7, delimiter=",", *, max_records=100_000):
+    if max_records < 1:
+        raise ValueError("Limite de registros deve ser positivo.")
     if warning < 0:
         raise ValueError("Janela de alerta negativa.")
     if delimiter not in (",", ";"):
@@ -38,7 +59,9 @@ def report(stream, today, warning=7, delimiter=","):
     if reader.fieldnames != ["id", "vencimento"]:
         raise ValueError("Cabeçalho esperado: id" + delimiter + "vencimento")
     rows, seen = [], set()
-    for row in reader:
+    for count, row in enumerate(reader, 1):
+        if count > max_records:
+            raise ValueError("Limite de registros excedido.")
         try:
             if None in row or any(v is None for v in row.values()):
                 raise ValueError("Número incorreto de colunas.")
@@ -72,12 +95,21 @@ def main(argv=None):
     parser.add_argument("--alerta", type=parse_warning, default=7)
     parser.add_argument("--separador", type=parse_separator, default=",",
                         help="Separador do CSV (padrão: vírgula)")
+    parser.add_argument("--max-registros", type=parse_record_limit, default=100_000,
+                        help="Limite de registros importados (padrão: 100000)")
+    parser.add_argument("--max-bytes", type=parse_byte_limit, default=10 * 1024 * 1024,
+                        help="Limite de bytes importados (padrão: 10485760)")
     args, unknown = parser.parse_known_args(argv)
     if unknown:
         parser.error("Argumentos desconhecidos. Consulte --help.")
     try:
-        with open(args.csv, encoding="utf-8-sig", newline="") as stream:
-            rows = report(stream, args.hoje, args.alerta, args.separador)
+        with open(args.csv, "rb") as source:
+            data = source.read(args.max_bytes + 1)
+        if len(data) > args.max_bytes:
+            raise ValueError("Limite de bytes excedido.")
+        with io.StringIO(data.decode("utf-8-sig"), newline="") as stream:
+            rows = report(stream, args.hoje, args.alerta, args.separador,
+                          max_records=args.max_registros)
         print(json.dumps(rows, ensure_ascii=True, indent=2))
     except UnicodeDecodeError:
         message = "O arquivo CSV deve estar em UTF-8."
