@@ -1,0 +1,62 @@
+name: AI provider authentication
+on:
+  push:
+    branches: [feat/gemini-sdd-review]
+    paths: [.github/workflows/gemini-pilot.yml]
+  workflow_dispatch:
+permissions: {}
+concurrency:
+  group: ai-provider-authentication
+  cancel-in-progress: false
+jobs:
+  authenticate:
+    if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/feat/gemini-sdd-review'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    strategy:
+      fail-fast: false
+      matrix:
+        provider: [gemini, anthropic]
+    steps:
+      - name: Verify model listing
+        env:
+          PROVIDER: ${{ matrix.provider }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          import urllib.request
+          import urllib.error
+
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self, req, fp, code, msg, headers, newurl):
+                  return None
+
+          provider = os.environ["PROVIDER"]
+          if provider == "gemini":
+              key = os.environ.get("GEMINI_API_KEY")
+              url = "https://generativelanguage.googleapis.com/v1beta/models?pageSize=1"
+              headers = {"x-goog-api-key": key or ""}
+              field = "models"
+          else:
+              key = os.environ.get("ANTHROPIC_API_KEY")
+              url = "https://api.anthropic.com/v1/models?limit=1"
+              headers = {"x-api-key": key or "", "anthropic-version": "2023-06-01"}
+              field = "data"
+          if not key:
+              raise SystemExit(f"{provider}: missing secret")
+          try:
+              opener = urllib.request.build_opener(NoRedirect())
+              req = urllib.request.Request(url, headers=headers, method="GET")
+              with opener.open(req, timeout=30) as response:
+                  result = json.loads(response.read(65536))
+              if not isinstance(result.get(field), list) or not result[field]:
+                  raise SystemExit(f"{provider}: no models returned")
+          except urllib.error.HTTPError as exc:
+              raise SystemExit(f"{provider}: HTTP {exc.code}") from None
+          except Exception:
+              raise SystemExit(f"{provider}: request or response validation failed") from None
+          print(f"{provider}: authentication and model listing verified")
+          PY
