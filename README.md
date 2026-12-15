@@ -48,3 +48,11 @@ CSV UTF-8 id,vencimento · YYYY-MM-DD · 10 MiB / 100000 records maximum. JSON �
     print(describe_capabilities(), n8n_items(), gemini_request())
 
 Desinstalar / Uninstall — python -m pip uninstall sei-auto · Remover / Remove in chrome://extensions.
+
+### 1.1.0 · Documentos e demandas / Documents and tasks
+
+Abra **Documentos e comparação por linha**. Indexe até 40 textos fictícios (8192 unidades UTF-16 cada), busque por nome ou conteúdo e escolha **Original** e **Revisão**. Remover do índice preserva cópias já carregadas. Em **Demandas em aberto**, adicione até 20 tarefas por registro. Marque a caixa para concluir e desmarque para reabrir. Uma importação válida também limpa demandas, índice e comparador.
+
+Open **Documentos e comparação por linha** to index up to 40 synthetic texts (8192 UTF-16 units each). Search by name or content and select **Original** and **Revisão**. Removing an entry leaves copies in the comparison fields. Expand **Demandas em aberto** to add up to 20 tasks per record. Check to complete or uncheck to reopen. Successful imports reset tasks, index and comparison fields.
+
+Para gerar a distribuição em um checkout limpo / To build from a clean checkout with Git, Python 3.10+, pip, setuptools ≥77, wheel and Node 22+ run `python scripts/distribute.py`. O script usa apenas arquivos versionados e ferramentas locais. The script verifies installation from the extracted ZIP without a package registry.
