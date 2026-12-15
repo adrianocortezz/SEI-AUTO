@@ -1,6 +1,7 @@
 """Bounded local MCP discovery over newline-delimited JSON-RPC. MIT, AI-assisted."""
 import json
 import sys
+import math
 from .capabilities import describe_capabilities
 
 VERSION = "2025-06-18"
@@ -10,6 +11,13 @@ TOOL = {"name": "sei_capabilities", "description": "Read offline capability meta
 
 def reject(*_):
     raise ValueError("INVALID")
+
+
+def finite(value):
+    number = float(value)
+    if not math.isfinite(number):
+        reject()
+    return number
 
 
 def unique(pairs):
@@ -39,7 +47,8 @@ def decode(body):
             depth -= 1
             if depth < 0:
                 reject()
-    return json.loads(body.decode("utf-8"), object_pairs_hook=unique, parse_constant=reject)
+    return json.loads(body.decode("utf-8"), object_pairs_hook=unique, parse_constant=reject,
+                      parse_float=finite)
 
 
 def error(code):
@@ -68,10 +77,13 @@ class Session:
             return error(-32602)
         if method == "initialize" and self.phase == "new":
             client = params.get("clientInfo")
-            if (not isinstance(params.get("protocolVersion"), str)
+            if (set(params) - {"protocolVersion", "clientInfo", "capabilities", "_meta"}
+                    or not isinstance(params.get("protocolVersion"), str)
+                    or not params["protocolVersion"].strip()
+                    or not isinstance(params.get("_meta", {}), dict)
                     or not isinstance(params.get("capabilities"), dict)
                     or not isinstance(client, dict)
-                    or not all(isinstance(client.get(k), str) for k in ("name", "version"))):
+                    or not all(isinstance(client.get(k), str) and client[k].strip() for k in ("name", "version"))):
                 return error(-32602)
             self.phase = "starting"
             return {"result": {"protocolVersion": VERSION, "capabilities": {"tools": {}},

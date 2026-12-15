@@ -49,3 +49,25 @@ class IntegrationTests(unittest.TestCase):
         self.assertEqual(review(mock), "ok")
         with self.assertRaisesRegex(ValueError, "^REVIEW_FAILED$"):
             review(lambda body: {"error": "PRIVATE"})
+
+    def test_nonfinite_and_invalid_init(self):
+        for value in (b"1e9999", b"-1e9999", b"Infinity"):
+            with self.assertRaises(ValueError):
+                decode(value)
+        from sei_auto.mcp import Session
+        session = Session()
+        params = dict(protocolVersion=VERSION, capabilities={}, clientInfo=dict(name="mock", version="1"))
+        for overrides in ({"protocolVersion": " "}, {"clientInfo": {}}, {"extra": "PRIVATE"}):
+            reply = session.handle(dict(jsonrpc="2.0", method="initialize", id=1,
+                                        params=params | overrides))
+            self.assertEqual(reply["error"]["code"], -32602)
+            self.assertNotIn("PRIVATE", str(reply))
+            self.assertEqual(session.phase, "new")
+
+    def test_malformed_frame_recovery(self):
+        out = io.StringIO()
+        serve(io.BytesIO(b'{"PRIVATE":1,"PRIVATE":2}\r\n{"jsonrpc":"2.0","id":"a","method":"ping"}\n'), out)
+        self.assertNotIn("PRIVATE", out.getvalue())
+        rejected, ping = map(json.loads, out.getvalue().splitlines())
+        self.assertEqual(rejected["error"]["code"], -32700)
+        self.assertEqual(ping["result"], {})
