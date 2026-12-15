@@ -35,7 +35,7 @@ def parse_record_limit(value):
         limit = int(value)
     except ValueError:
         raise argparse.ArgumentTypeError("Limite de registros deve ser um inteiro positivo.") from None
-    if limit < 1:
+    if not 1 <= limit <= 100_000:
         raise argparse.ArgumentTypeError("Limite de registros deve ser um inteiro positivo.")
     return limit
 
@@ -44,12 +44,12 @@ def parse_byte_limit(value):
         limit = int(value)
     except ValueError:
         raise argparse.ArgumentTypeError("Limite de bytes deve ser um inteiro positivo.") from None
-    if not 1 <= limit < sys.maxsize:
+    if not 1 <= limit <= 10 * 1024 * 1024:
         raise argparse.ArgumentTypeError("Limite de bytes fora do intervalo permitido.")
     return limit
 
 def report(stream, today, warning=7, delimiter=",", *, max_records=100_000):
-    if max_records < 1:
+    if type(max_records) is not int or not 1 <= max_records <= 100_000:
         raise ValueError("Limite de registros deve ser positivo.")
     if warning < 0:
         raise ValueError("Janela de alerta negativa.")
@@ -89,7 +89,7 @@ def parse_separator(value):
     return value
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(description="Controle de prazos informados pelo usuário")
+    parser = argparse.ArgumentParser(allow_abbrev=False, description="Controle de prazos informados pelo usuário")
     parser.add_argument("csv")
     parser.add_argument("--hoje", type=parse_today, default=date.today())
     parser.add_argument("--alerta", type=parse_warning, default=7)
@@ -104,7 +104,12 @@ def main(argv=None):
         parser.error("Argumentos desconhecidos. Consulte --help.")
     try:
         with open(args.csv, "rb") as source:
-            data = source.read(args.max_bytes + 1)
+            data = bytearray()
+            while len(data) <= args.max_bytes:
+                block = source.read(min(65536, args.max_bytes + 1 - len(data)))
+                if not block:
+                    break
+                data.extend(block)
         if len(data) > args.max_bytes:
             raise ValueError("Limite de bytes excedido.")
         with io.StringIO(data.decode("utf-8-sig"), newline="") as stream:
