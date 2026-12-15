@@ -19,9 +19,32 @@ Python 3.10+, sem dependências externas. Valida CSV UTF-8 com colunas id,vencim
 
 Para CSV com ponto e vírgula (comum em planilhas brasileiras), use `--separador ";"`. O cabeçalho correspondente é `id;vencimento`. Arquivos UTF-8 com BOM também são aceitos.
 
-Use --alerta para configurar a janela de alerta em dias corridos (padrão: 7). Dados fictícios ou pseudonimizados apenas; não publique dados pessoais, documentos internos ou credenciais. O programa funciona offline.
+Use --alerta para configurar a janela de alerta em dias corridos (padrão: 7). Apenas dados sintéticos; não publique dados pessoais, documentos internos ou credenciais. O programa funciona offline.
 
-A importação aceita até 100.000 registros por padrão. Use `--max-registros 1000` para reduzir esse limite ou outro inteiro positivo para ajustá-lo. O limite conta registros CSV, não linhas físicas. Há também um limite independente de 10 MiB (10.485.760 bytes) por arquivo, incluindo BOM e quebras de linha. Use `--max-bytes 1048576` para configurar, por exemplo, 1 MiB. Ambos os limites devem ser inteiros positivos. Ao exceder qualquer limite, o programa retorna código 2 sem emitir relatório parcial. O limite de bytes não equivale a um limite total de memória do processo.
+A importação aceita até 100.000 registros por padrão. Use `--max-registros 1000` para reduzir esse limite ou outro inteiro positivo para ajustá-lo. O limite conta registros CSV, não linhas físicas. Há também um limite independente de 10 MiB (10.485.760 bytes) por arquivo, incluindo BOM e quebras de linha. Use `--max-bytes 1048576` para configurar, por exemplo, 1 MiB. Ambos os limites devem ser inteiros positivos e só podem ser reduzidos. Ao exceder qualquer limite, o programa retorna código 2 sem emitir relatório parcial. O limite de bytes não equivale a um limite total de memória do processo.
 
 ## English
 Independent offline deadline tracker for public administration. It classifies user-provided dates, not statutory deadlines. Contributions: see CONTRIBUTING.md. License: MIT.
+
+## V1 offline · MIT · assistência de IA / AI assistance (Codex)
+
+Use somente dados sintéticos. Descompacte a distribuição e abra o terminal nessa pasta. Em ambiente virtual Python 3.10+ ativo, execute os comandos abaixo. Para o popup, extraia extension.zip em pasta própria e selecione **Carregar sem compactação** em chrome://extensions com modo de desenvolvedor. Em uma organização gerenciada, respeite a política local. Abra SEI-AUTO, selecione fixture-v4 ou fixture-v5 e importe o exemplo correspondente. A importação substitui o quadro e limpa favoritos e projetos. Fechar o popup apaga a sessão. Prazos usam dias corridos e referência explícita. A extensão não lê páginas do SEI.
+
+Use synthetic data only. Unzip the distribution and open a terminal there with a Python 3.10+ virtual environment activated. Run the commands below. Extract extension.zip separately and choose **Load unpacked** in chrome://extensions developer mode where permitted. Select the matching fixture profile and import the JSON example. Search by title, ID or project, toggle stars, compare text by line or check deadlines against an explicit reference date. Import resets the board. Closing the popup clears all state. These are synthetic profiles without live SEI access.
+
+    python -m pip install --no-index --no-deps sei_auto-1.0.0-py3-none-any.whl
+    sei-auto examples/prazos.csv --hoje 2026-12-01
+    sei-auto-export n8n
+    sei-auto-export gemini
+
+CSV UTF-8 id,vencimento · YYYY-MM-DD · 10 MiB / 100000 records maximum. JSON ≤1 MiB / 1000 items. See specs/core-mv3/adapter-contract.md in source.
+
+**PT** Configure o cliente MCP local com o caminho absoluto de sei-auto-mcp no ambiente virtual, transporte stdio, sem argumentos. Versão 2025-06-18, ferramenta sei_capabilities sem argumentos. Não envie segredos, inclusive em IDs JSON-RPC que retornam na resposta. n8n gera itens JSON para teste manual, Gemini gera o corpo generateContent sem enviá-lo. Nenhuma chave necessária. API Python disponível abaixo.
+
+**EN** Point a local MCP client to the absolute virtual environment path of sei-auto-mcp with no arguments over stdio. Use protocol 2025-06-18 and call sei_capabilities with no arguments. Use synthetic request IDs, which are returned to the caller. n8n output is manual test data. Gemini output is an unsent generateContent body. No keys required. Python API example follows.
+
+    from sei_auto.capabilities import describe_capabilities
+    from sei_auto.integrations import n8n_items, gemini_request
+    print(describe_capabilities(), n8n_items(), gemini_request())
+
+Desinstalar / Uninstall — python -m pip uninstall sei-auto · Remover / Remove in chrome://extensions.

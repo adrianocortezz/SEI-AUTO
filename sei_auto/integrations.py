@@ -24,7 +24,9 @@ def review(generate_content):
 
 
 def main():
-    import argparse
-    parser = argparse.ArgumentParser(allow_abbrev=False)
-    parser.add_argument("format", choices=["n8n", "gemini"])
-    print(json.dumps(n8n_items() if parser.parse_args().format == "n8n" else gemini_request()))
+    import sys
+    exporters = {"n8n": n8n_items, "gemini": gemini_request}
+    if len(sys.argv) != 2 or sys.argv[1] not in exporters:
+        print("sei-auto-export {n8n,gemini}", file=sys.stderr)
+        return 2
+    print(json.dumps(exporters[sys.argv[1]]()))

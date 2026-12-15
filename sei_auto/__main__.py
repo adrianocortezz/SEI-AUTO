@@ -99,6 +99,9 @@ def main(argv=None):
                         help="Limite de registros importados (padrão: 100000)")
     parser.add_argument("--max-bytes", type=parse_byte_limit, default=10 * 1024 * 1024,
                         help="Limite de bytes importados (padrão: 10485760)")
+    argv = sys.argv[1:] if argv is None else argv
+    if any(arg.startswith(("--help=", "-h=")) for arg in argv):
+        parser.error("Argumentos desconhecidos. Consulte --help.")
     args, unknown = parser.parse_known_args(argv)
     if unknown:
         parser.error("Argumentos desconhecidos. Consulte --help.")

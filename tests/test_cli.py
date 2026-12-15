@@ -81,10 +81,11 @@ class CsvAndCliTests(unittest.TestCase):
         self.assert_private_error(result, "Use vírgula ou ponto e vírgula", "valor-ficticio-reservado")
 
     def test_cli_unknown_arguments_hide_values(self):
-        for args in [("--opcao-ficticia-reservada",),
+        for args in [("--help=PRIVATE",), ("-h=PRIVATE",), ("--opcao-ficticia-reservada",),
                      ("--desconhecido", "valor-ficticio-reservado"),
                      ("valor-ficticio-reservado",)]:
             with self.subTest(args=args):
                 result = self.invoke(b"id,vencimento\n", *args)
                 for hidden in args:
+                    hidden = hidden.split("=")[-1]
                     self.assert_private_error(result, "Argumentos desconhecidos", hidden)
