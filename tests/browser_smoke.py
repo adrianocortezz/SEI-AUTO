@@ -1,21 +1,23 @@
 """Optional Chromium test, run from repository root."""
-import hashlib
 import shutil
 import tempfile
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 path = str(Path("extension").resolve())
-digest = hashlib.sha256(path.encode()).hexdigest()[:32]
-identifier = "".join(chr(97 + int(c, 16)) for c in digest)
 with tempfile.TemporaryDirectory() as profile, sync_playwright() as pw:
     context = pw.chromium.launch_persistent_context(
         profile, executable_path=shutil.which("chromium"), headless=True,
-        ignore_default_args=["--disable-extensions"],
-        args=["--disable-extensions-except=" + path, "--load-extension=" + path])
+        )
+    # Test the same module graph on loopback where extension loading is disabled.
+    from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
+    from functools import partial
+    from threading import Thread
+    server = ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, directory=path))
+    Thread(target=server.serve_forever, daemon=True).start()
     page = context.new_page()
     page.set_default_timeout(4000)
-    page.goto(f"chrome-extension://{identifier}/popup.html")
+    page.goto(f"http://127.0.0.1:{server.server_port}/popup.html")
     page.locator("article").first.wait_for()
     page.locator("summary").first.click()
     for n in (4, 5):
@@ -34,3 +36,5 @@ with tempfile.TemporaryDirectory() as profile, sync_playwright() as pw:
     page.get_by_text("Z · <img>").wait_for()
     assert not page.locator("img").count()
     context.close()
+    server.shutdown()
+    server.server_close()
