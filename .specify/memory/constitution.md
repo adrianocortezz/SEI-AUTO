@@ -1,6 +1,6 @@
-# SEI-AUTO constitution — proposal v1.0
+# SEI-AUTO constitution — v1.0
 2026-12-06 | Original MIT documentation | AI assistance: ChatGPT
-Status: proposed for maintainer review; not an authorization to merge.
+Status: active on integration/v1 only. Historical tasks below describe the initial proposal. See specs/v1.md for current acceptance criteria.
 
 ## Principles
 C1. Independent implementation under repository MIT; retain notices. External behavior references are not permission to copy code, assets or text. Record URL, version/date, license and permitted use before importing anything; unknown license means no reuse.
