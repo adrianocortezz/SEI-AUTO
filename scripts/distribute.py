@@ -56,12 +56,14 @@ def build(folder):
     run(sys.executable, "-m", "unittest", "discover", "-s", "tests", cwd=tree)
     tests = run("node", "tests/core.test.mjs", cwd=tree)
     version = json.loads((tree / "extension/manifest.json").read_text())["version"]
+    check(set(json.loads((tree / "extension/manifest.json").read_text())) == {"manifest_version", "name", "version", "action"})
     run(sys.executable, "-m", "pip", "wheel", "--no-build-isolation", "--no-deps",
         "--no-index", "-w", folder, ".", cwd=tree)
     wheel = folder / f"sei_auto-{version}-py3-none-any.whl"
     extension = folder / "extension.zip"
     with ZipFile(extension, "w", ZIP_DEFLATED) as archive:
         for path in sorted((tree / "extension").iterdir()):
+            check(path.name in {"manifest.json", "core.mjs", "popup.mjs", "session.mjs", "popup.html", "popup.css"})
             archive.write(path, path.name)
         archive.write(tree / "LICENSE", "LICENSE")
     bundle = folder / "history.bundle"

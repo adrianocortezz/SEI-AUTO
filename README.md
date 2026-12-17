@@ -56,3 +56,11 @@ Abra **Documentos e comparação por linha**. Indexe até 40 textos fictícios (
 Open **Documentos e comparação por linha** to index up to 40 synthetic texts (8192 UTF-16 units each). Search by name or content and select **Original** and **Revisão**. Removing an entry leaves copies in the comparison fields. Expand **Demandas em aberto** to add up to 20 tasks per record. Check to complete or uncheck to reopen. Successful imports reset tasks, index and comparison fields.
 
 Para gerar a distribuição em um checkout limpo / To build from a clean checkout with Git, Python 3.10+, pip, setuptools ≥77, wheel and Node 22+ run `python scripts/distribute.py`. O script usa apenas arquivos versionados e ferramentas locais. The script verifies installation from the extracted ZIP without a package registry.
+
+### 1.2.0 · Prazos do quadro / Board deadlines
+
+Escolha **Referência do quadro** e uma janela de alerta de 0 a 365 dias. Informe o vencimento em cada registro e clique em **Salvar prazo**. Para remover, limpe a data e salve. Confirme antes de filtrar ou mudar de página. O quadro agrupa por estado e ordena por vencimento, com 50 registros por página. O seletor de prazos mostra totais após os demais filtros. Sem referência válida, registros datados ficam sem classificação. Importar outro quadro ou fechar a sessão descarta os prazos. A consulta avulsa continua com alerta de sete dias.
+
+Set the board reference date and a 0–365 day warning window. Choose a due date on each record and click **Salvar prazo** before filtering or changing pages. Clear and save to remove it. Records are grouped by state, sorted by due date and paginated in groups of 50. Counts reflect the other filters. Dated records remain unclassified until a valid reference is entered. Closing the session or importing a new board clears deadlines. Standalone checks still use seven days.
+
+A versão offline não exige permissões de navegador. O piloto RO é separado e experimental. The optional RO pilot is packaged separately and tested against synthetic pages only.

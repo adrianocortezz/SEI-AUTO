@@ -23,6 +23,10 @@ function dueEditor(item,status) {
   const badge = document.createElement("output");
   badge.dataset.status = status;
   badge.value = dueLabels[status];
+  field.oninput = () => {
+    badge.value = "Aguardando confirmação";
+    badge.dataset.status = "";
+  };
   const save = button("Salvar prazo", () => {
     if (!field.reportValidity()) return;
     item.due = field.value;

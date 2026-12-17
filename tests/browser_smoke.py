@@ -67,6 +67,7 @@ with tempfile.TemporaryDirectory() as profile, sync_playwright() as pw:
     assert page.locator("#board summary").inner_text().endswith("0")
     page.fill("#reference", "2024-02-28")
     page.fill(".due input", "2024-02-29")
+    assert page.inner_text(".due output") == "Aguardando confirmação"
     page.click(".due button")
     assert page.inner_text(".due output") == "Próximo"
     page.fill("#warning", "0")
@@ -78,6 +79,10 @@ with tempfile.TemporaryDirectory() as profile, sync_playwright() as pw:
     assert page.inner_text(".due output") == "Sem classificação"
     assert page.input_value("#urgency") == ""
     page.fill("#warning", "7")
+    page.set_input_files("#file", "examples/v4.json")
+    page.click("#load")
+    page.get_by_text("Importação recusada", exact=False).wait_for()
+    assert page.input_value(".due input") == "2024-02-29"
     page.fill(".due input", "")
     page.click(".due button")
     assert page.inner_text(".due output") == "Sem vencimento"
@@ -95,6 +100,13 @@ with tempfile.TemporaryDirectory() as profile, sync_playwright() as pw:
     page.fill("#query", "Projeto teste")
     assert page.locator("article").count() == 1
     assert page.input_value("article input") == "Projeto teste"
+    page.fill("#query", "")
+    page.fill("#reference", "2024-12-31")
+    page.locator(".due input").first.fill("2025-01-01")
+    page.locator(".due button").first.click()
+    page.select_option("#urgency", "proximo")
+    assert page.locator("article").count() == 1
+    assert not page.is_enabled("#next")
     context.close()
     server.shutdown()
     server.server_close()
