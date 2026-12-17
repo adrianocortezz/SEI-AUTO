@@ -16,6 +16,7 @@ function dueEditor(item,status) {
   line.className = "due";
   const field = document.createElement("input");
   field.type = "date";
+  field.required = true;
   field.min = "0001-01-01";
   field.max = "9999-12-31";
   field.value = item.due || "";
@@ -33,7 +34,16 @@ function dueEditor(item,status) {
     render();
   });
   save.setAttribute("aria-label","Salvar prazo " + item.id);
-  line.append(field,save,badge);
+  line.append(field,save);
+  if (item.due) {
+    const clear = button("Remover", () => {
+      delete item.due;
+      render();
+    });
+    clear.setAttribute("aria-label", "Remover prazo " + item.id);
+    line.append(clear);
+  }
+  line.append(badge);
   return line;
 }
 

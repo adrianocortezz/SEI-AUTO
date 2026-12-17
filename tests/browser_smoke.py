@@ -68,7 +68,7 @@ with tempfile.TemporaryDirectory() as profile, sync_playwright() as pw:
     page.fill("#reference", "2024-02-28")
     page.fill(".due input", "2024-02-29")
     assert page.inner_text(".due output") == "Aguardando confirmação"
-    page.click(".due button")
+    page.get_by_role("button", name="Salvar prazo X", exact=True).click()
     assert page.inner_text(".due output") == "Próximo"
     page.fill("#warning", "0")
     assert page.inner_text(".due output") == "Em dia"
@@ -84,7 +84,11 @@ with tempfile.TemporaryDirectory() as profile, sync_playwright() as pw:
     page.get_by_text("Importação recusada", exact=False).wait_for()
     assert page.input_value(".due input") == "2024-02-29"
     page.fill(".due input", "")
-    page.click(".due button")
+    page.get_by_role("button", name="Salvar prazo X", exact=True).click()
+    assert page.locator(".due input:invalid").count() == 1
+    page.fill("#reference", "2024-03-02")
+    assert page.input_value(".due input") == "2024-02-29"
+    page.get_by_role("button", name="Remover prazo X", exact=True).click()
     assert page.inner_text(".due output") == "Sem vencimento"
     import json
     data = {"rows": [dict(id=str(i),title="Exemplo",state="active") for i in range(1000)]}
@@ -107,6 +111,15 @@ with tempfile.TemporaryDirectory() as profile, sync_playwright() as pw:
     page.select_option("#urgency", "proximo")
     assert page.locator("article").count() == 1
     assert not page.is_enabled("#next")
+    page.select_option("#urgency", "")
+    page.get_by_label("Vencimento 1", exact=True).fill("2025-01-02")
+    page.get_by_role("button", name="Salvar prazo 1", exact=True).click()
+    page.select_option("#urgency", "proximo")
+    assert page.locator("article").count() == 2
+    page.get_by_role("button", name="Remover prazo 0", exact=True).click()
+    assert page.locator("article").count() == 1
+    assert page.input_value(".due input") == "2025-01-02"
+    assert page.input_value("#reference") == "2024-12-31"
     context.close()
     server.shutdown()
     server.server_close()
