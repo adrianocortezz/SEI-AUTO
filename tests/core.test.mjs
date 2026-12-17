@@ -59,3 +59,45 @@ test("F06 local tasks", () => {
   tasks.remove(task);
   assert.equal(tasks.items.length,19);
 });
+
+import {pageOf} from "../extension/core.mjs";
+import {spawnSync} from "node:child_process";
+test("D1 parity with Python calendar days", () => {
+  const cases = [];
+  for (const ref of ["2024-02-28","2025-12-31","2026-03-08"]) {
+    for (const window of [0,1,7,365]) {
+      for (const offset of [-1,0,1,7,8,365,366]) {
+        const due = new Date(Date.parse(ref)+offset*86400000).toISOString().slice(0,10);
+        cases.push([due,ref,window]);
+      }
+    }
+  }
+  const python = spawnSync(process.env.PYTHON || "python",["-c",
+    "import json,sys; from datetime import date; from sei_auto.__main__ import classify; print(json.dumps([classify(date.fromisoformat(a),date.fromisoformat(b),w) for a,b,w in json.loads(sys.argv[1])]))", JSON.stringify(cases)],
+    {timeout: 10000, encoding:"utf8"});
+  assert.equal(python.status,0,python.stderr);
+  assert.deepEqual(cases.map(args=>deadline(...args)),JSON.parse(python.stdout));
+  for (const w of [NaN,366,-1,1.1,"7"]) assert.throws(()=>deadline("2024-01-01","2024-01-01",w),/WINDOW/);
+});
+test("D2 dates and ordering leave source intact", () => {
+  const active = Object.freeze([{id:"a",state:"active"},{id:"b",state:"active",due:"2025-01-01"},
+    {id:"c",state:"active",due:"2024-12-31"}]);
+  const view = pageOf({active},"2025-01-01",7,"",1);
+  assert.deepEqual(view.visible.active.map(r=>r.item.id),["c","b","a"]);
+  assert.equal(view.counts.atrasado,1);
+  assert.equal(view.counts.sem_data,1);
+  assert.equal(pageOf({active},"2025-01-01",7,"vence_hoje",2).total,1);
+  assert.equal(pageOf({active},"",7,"",1).counts.indefinido,2);
+});
+test("Q1 exact page boundaries and filtering", () => {
+  const active = Array.from({length:1000},(_,i)=>({id:i,state:"active"}));
+  const seen = [];
+  for (let i=1;i<=20;i++) {
+    const view = pageOf({active},"",7,"",i);
+    assert.equal(view.pages,20);
+    assert.equal(view.visible.active.length,50);
+    seen.push(...view.visible.active.map(r=>r.item));
+  }
+  assert.deepEqual(seen,active);
+  assert.equal(pageOf({active},"",7,"vence_hoje",20).page,1);
+});

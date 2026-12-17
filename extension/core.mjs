@@ -35,9 +35,10 @@ function day(s) {
   return ms / 86400000;
 }
 
-export function deadline(due, reference) {
+export function deadline(due, reference, warning = 7) {
+  if (!Number.isInteger(warning) || warning < 0 || warning > 365) throw Error("WINDOW");
   const n = day(due) - day(reference);
-  return n < 0 ? "atrasado" : n === 0 ? "vence_hoje" : n <= 7 ? "proximo" : "em_dia";
+  return n < 0 ? "atrasado" : n === 0 ? "vence_hoje" : n <= warning ? "proximo" : "em_dia";
 }
 
 export function differences(a,b) {
@@ -46,4 +47,31 @@ export function differences(a,b) {
   for (let i=0; i<Math.max(left.length,right.length); i++)
     if (left[i] !== right[i]) changes.push((i+1) + "  − " + (left[i] ?? "∅") + "  + " + (right[i] ?? "∅"));
   return changes;
+}
+
+export const dueLabels = {
+  atrasado: "Atrasado", vence_hoje: "Vence hoje", proximo: "Próximo",
+  em_dia: "Em dia", sem_data: "Sem vencimento", indefinido: "Sem classificação"
+};
+
+export function pageOf(groups, reference, warning, filter, requested) {
+  const counts = Object.fromEntries(Object.keys(dueLabels).map(k => [k, 0]));
+  const selected = [];
+  for (const items of Object.values(groups)) {
+    const sorted = items.slice().sort((a,b) => {
+      const left = a.due || "~", right = b.due || "~";
+      return left < right ? -1 : left > right ? 1 : 0;
+    });
+    for (const item of sorted) {
+      const status = !item.due ? "sem_data" :
+        reference ? deadline(item.due, reference, warning) : "indefinido";
+      counts[status]++;
+      if (!filter || status === filter) selected.push({item,status});
+    }
+  }
+  const pages = Math.max(1, Math.ceil(selected.length / 50));
+  const page = Math.min(Math.max(1,requested),pages);
+  const visible = Object.fromEntries(Object.keys(states).map(k => [k,[]]));
+  for (const row of selected.slice((page-1)*50,page*50)) visible[row.item.state].push(row);
+  return {visible,counts,page,pages,total:selected.length};
 }

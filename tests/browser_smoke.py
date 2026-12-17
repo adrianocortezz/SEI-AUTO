@@ -65,6 +65,36 @@ with tempfile.TemporaryDirectory() as profile, sync_playwright() as pw:
     assert page.locator("#index .entry").count() == 0
     assert not page.input_value("#left") and not page.inner_text("#diff")
     assert page.locator("#board summary").inner_text().endswith("0")
+    page.fill("#reference", "2024-02-28")
+    page.fill(".due input", "2024-02-29")
+    page.click(".due button")
+    assert page.inner_text(".due output") == "Próximo"
+    page.fill("#warning", "0")
+    assert page.inner_text(".due output") == "Em dia"
+    page.fill("#reference", "2024-03-01")
+    page.select_option("#urgency", "atrasado")
+    assert page.inner_text(".due output") == "Atrasado"
+    page.fill("#warning", "366")
+    assert page.inner_text(".due output") == "Sem classificação"
+    assert page.input_value("#urgency") == ""
+    page.fill("#warning", "7")
+    page.fill(".due input", "")
+    page.click(".due button")
+    assert page.inner_text(".due output") == "Sem vencimento"
+    import json
+    data = {"rows": [dict(id=str(i),title="Exemplo",state="active") for i in range(1000)]}
+    page.set_input_files("#file", dict(name="max.json", mimeType="application/json",
+                                      buffer=json.dumps(data).encode()))
+    page.click("#load")
+    page.get_by_text("1000 registros importados").wait_for()
+    assert page.input_value("#reference") == ""
+    assert page.locator("article").count() == 50
+    page.locator("article input").first.fill("Projeto teste")
+    page.click("#next")
+    assert page.locator("article span").first.inner_text() == "50 · Exemplo"
+    page.fill("#query", "Projeto teste")
+    assert page.locator("article").count() == 1
+    assert page.input_value("article input") == "Projeto teste"
     context.close()
     server.shutdown()
     server.server_close()

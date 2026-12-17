@@ -17,3 +17,11 @@ output {display:block;font-weight:bold}
 .entry {display:flex;align-items:center;gap:5px;border-bottom:1px solid #ccd9df}
 .entry span,.entry label {flex:1;min-width:0;overflow-wrap:anywhere}
 .entry button {font-size:12px}
+.dates {padding:8px 0;border-bottom:1px solid #ccd9df}
+#warning {width:55px}
+#pager {display:flex;align-items:center;justify-content:space-between}
+button:disabled {opacity:.6;cursor:default}
+.due {display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:6px 10px;background:#e6eff5;margin:-8px 0 8px}
+.due output {margin-left:auto}
+.due output[data-status="atrasado"] {color:#9d241a}
+#hint {font-size:13px;color:#34536b}

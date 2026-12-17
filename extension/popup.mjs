@@ -1,6 +1,6 @@
 import {Documents, Tasks} from "./session.mjs";
 let documents = new Documents();
-import {normalize, board, states, deadline, differences} from "./core.mjs";
+import {normalize, board, states, deadline, differences, dueLabels, pageOf} from "./core.mjs";
 const el = id => document.getElementById(id);
 const stars = new Set();
 let rows = normalize("fixture-v5", {rows:[
@@ -8,18 +8,63 @@ let rows = normalize("fixture-v5", {rows:[
   {id:"B2",title:"Conferir anexos",state:"pending"}
 ]});
 for (const [key,label] of Object.entries(states)) el("filter").add(new Option(label,key));
+let page = 1;
+for (const [key,label] of Object.entries(dueLabels)) el("urgency").add(new Option(label,key));
+
+function dueEditor(item,status) {
+  const line = document.createElement("div");
+  line.className = "due";
+  const field = document.createElement("input");
+  field.type = "date";
+  field.min = "0001-01-01";
+  field.max = "9999-12-31";
+  field.value = item.due || "";
+  field.setAttribute("aria-label", "Vencimento " + item.id);
+  const badge = document.createElement("output");
+  badge.dataset.status = status;
+  badge.value = dueLabels[status];
+  const save = button("Salvar prazo", () => {
+    if (!field.reportValidity()) return;
+    item.due = field.value;
+    render();
+  });
+  save.setAttribute("aria-label","Salvar prazo " + item.id);
+  line.append(field,save,badge);
+  return line;
+}
+
+function updatePage(groups) {
+  const valid = el("reference").validity.valid && el("warning").validity.valid;
+  const reference = valid ? el("reference").value : "";
+  el("hint").value = !valid ? "Confira a data e o alerta inteiro de 0 a 365 dias." :
+    !reference ? "Escolha uma referência para classificar os vencimentos." : "";
+  if (!reference && el("urgency").value !== "sem_data") el("urgency").value = "";
+  const result = pageOf(groups,reference,el("warning").valueAsNumber,el("urgency").value,page);
+  for (const option of el("urgency").options) {
+    if (!option.value) continue;
+    option.disabled = !reference && option.value !== "sem_data";
+    option.textContent = dueLabels[option.value] + " (" + result.counts[option.value] + ")";
+  }
+  page = result.page;
+  el("previous").disabled = page === 1;
+  el("next").disabled = page === result.pages;
+  el("total").value = result.total + " resultados · " + page + " de " + result.pages;
+  return result.visible;
+}
+el("previous").onclick = () => { page--; render(); };
+el("next").onclick = () => { page++; render(); };
 
 function render(focusId) {
   const container = el("board");
   container.replaceChildren();
   const visible = el("pending").checked ? rows.filter(row => row.tasks?.pending) : rows;
   const groups = board(visible, el("query").value, el("filter").value, stars, el("only").checked);
-  for (const [state,items] of Object.entries(groups)) {
+  for (const [state,items] of Object.entries(updatePage(groups))) {
     if (!items.length) continue;
     const heading = document.createElement("h2");
     heading.textContent = states[state] + " · " + items.length;
     container.append(heading);
-    for (const item of items) {
+    for (const {item,status} of items) {
       const card = document.createElement("article");
       const title = document.createElement("span");
       title.textContent = item.id + " · " + item.title;
@@ -39,13 +84,13 @@ function render(focusId) {
       project.value = item.project || "";
       project.oninput = () => { item.project = project.value; };
       card.append(star,title,project);
-      container.append(card, taskPanel(item));
+      container.append(card, dueEditor(item,status), taskPanel(item));
       if (focusId === item.id) star.focus();
     }
   }
   if (!container.childElementCount) container.textContent = "Nenhum resultado";
 }
-for (const id of ["query","filter","only","pending"]) el(id).oninput = () => render();
+for (const id of ["query","filter","only","pending","urgency","reference","warning"]) el(id).oninput = () => { page = 1; render(); };
 el("load").onclick = async () => {
   const file = el("file").files[0];
   const profile = el("profile").value;
@@ -55,6 +100,9 @@ el("load").onclick = async () => {
     const text = new TextDecoder("utf-8",{fatal:true}).decode(await file.arrayBuffer());
     rows = normalize(profile, JSON.parse(text));
     stars.clear();
+    page = 1;
+    el("urgency").value = el("reference").value = "";
+    el("warning").value = "7";
     resetIndex();
     el("pending").checked = false;
     el("query").value = el("filter").value = "";
