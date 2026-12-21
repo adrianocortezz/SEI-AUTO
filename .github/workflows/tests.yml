@@ -61,7 +61,7 @@ jobs:
           rows = json.loads(output)
           assert len(rows) == 4 and rows[0]['status'] == 'atrasado' and rows[1]['status'] == 'vence_hoje'
   browser:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
       contents: read

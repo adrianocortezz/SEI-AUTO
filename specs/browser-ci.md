@@ -4,3 +4,5 @@ CI1. Em runner Linux descartável do GitHub Actions, carregar a extensão offlin
 CI2. Reutilizar o percurso com dados sintéticos e verificar presença do diagnóstico apenas no piloto. Rodar a simulação do SEI/RO separadamente. Nenhum login ou acesso ao SEI. Limitar o job a 10 minutos, sem segredos, escrita ou publicação.
 CI3. Manter a validação local via loopback explicitamente distinta da instalação. Verificar os dois modos por logs. Uma página de popup aberta pela URL não comprova a concessão activeTab por clique na barra de ferramentas.
 ADR. Usar Chromium de teste em ambiente próprio de CI. Nenhuma mudança de política ou permissões na VM gerenciada. Falha de CI precisa ser visível.
+
+CI4. O runner ubuntu-latest migrou para 26.04 e o Playwright 1.58.0 recusou instalar Chromium (execução 50798224182). Fixar apenas o job browser em Ubuntu 24.04, mantendo a matriz Python em latest.
