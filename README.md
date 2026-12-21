@@ -77,3 +77,17 @@ Search up to 128 UTF-16 units across title, project and ID or across document na
 Em **Importar JSON local**, escolha **prazos-v1** e abra o JSON gerado em UTF-8 ou o exemplo `examples/quadro.json`. Use um arquivo novo para a saída. O redirecionamento do shell substitui o conteúdo existente. Referência obrigatória, alerta de 0 a 365 dias, 1 a 1000 registros e IDs de até 64 unidades UTF-16. O quadro recalcula os prazos e usa “Sem estado” para o processo. Uma importação válida limpa o quadro anterior e seus documentos. Use apenas dados sintéticos.
 
 Select **prazos-v1** under **Importar JSON local** and choose the UTF-8 JSON output or the included example. Redirect to a new file to avoid overwriting existing data. Use an explicit reference, 0–365 warning days, 1–1000 synthetic rows and IDs of at most 64 UTF-16 units. The board recalculates deadlines and leaves the process state unknown. Successful imports reset the board and document index.
+
+### Testes de navegador / Browser tests
+
+O job **browser** usa Chromium de teste e dois perfis descartáveis. Execute os comandos abaixo em Linux autorizado para extensões de desenvolvimento. O teste valida os popups por URL de extensão. O diagnóstico RO usa páginas interceptadas e dados fictícios. O clique na barra de ferramentas e o acesso autenticado ao SEI permanecem fora da cobertura.
+
+The **browser** job loads both unpacked extensions in separate temporary Chromium profiles. Run on a Linux test host where extension loading is permitted. The RO simulation intercepts requests and uses synthetic pages. Toolbar activation and authenticated access are outside this test.
+
+    python -m pip install playwright==1.58.0
+    python -m playwright install chromium --no-shell
+    python pilot/build.py
+    python tests/browser_smoke.py --mv3
+    CI=true python pilot/test_ro.py
+
+Sem a opção --mv3, o teste usa HTTP local e o Chromium do sistema. Without --mv3 the test uses loopback HTTP and the system Chromium.

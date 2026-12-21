@@ -1,12 +1,16 @@
 """Offline Chromium harness. Intercept every request, simulate the MV3 API."""
 from pathlib import Path
 import json
+import os
+import shutil
 from zipfile import ZipFile
 from playwright.sync_api import sync_playwright
 
 origin = "https://sei.sistemas.ro.gov.br"
 valid = origin + "/sei/controlador.php?acao=procedimento_controlar"
-with ZipFile(Path(__file__).resolve().parents[1] / "dist/SEI-AUTO-RO-1.3.0.zip") as z:
+root = Path(__file__).resolve().parents[1]
+version = json.loads((root / "extension/manifest.json").read_text())["version"]
+with ZipFile(root / f"dist/SEI-AUTO-RO-{version}.zip") as z:
     files = {name: z.read(name) for name in z.namelist()}
 manifest = json.loads(files["manifest.json"])
 assert manifest["permissions"] == ["activeTab", "scripting"]
@@ -23,7 +27,8 @@ def intercept(route):
 
 
 with sync_playwright() as pw:
-    browser = pw.chromium.launch(executable_path="/usr/bin/chromium")
+    executable = pw.chromium.executable_path if os.getenv("CI") else shutil.which("chromium")
+    browser = pw.chromium.launch(executable_path=executable)
     context = browser.new_context(service_workers="block")
     context.route("**/*", intercept)
     popup = context.new_page()

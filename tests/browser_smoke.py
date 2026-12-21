@@ -1,23 +1,19 @@
-"""Optional Chromium test, run from repository root."""
+"""Run from repository root. Default is a local HTTP test, --mv3 requires test Chromium."""
+import argparse
+from functools import partial
+import hashlib
+from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
+import json
+from pathlib import Path
 import shutil
 import tempfile
-from pathlib import Path
+from threading import Thread
+from zipfile import ZipFile
+
 from playwright.sync_api import sync_playwright
 
-path = str(Path("extension").resolve())
-with tempfile.TemporaryDirectory() as profile, sync_playwright() as pw:
-    context = pw.chromium.launch_persistent_context(
-        profile, executable_path=shutil.which("chromium"), headless=True,
-        )
-    # Test the same module graph on loopback where extension loading is disabled.
-    from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
-    from functools import partial
-    from threading import Thread
-    server = ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, directory=path))
-    Thread(target=server.serve_forever, daemon=True).start()
-    page = context.new_page()
-    page.set_default_timeout(4000)
-    page.goto(f"http://127.0.0.1:{server.server_port}/popup.html")
+
+def exercise(page):
     page.locator("article").first.wait_for()
     page.locator("summary").first.click()
     for n in (4, 5):
@@ -134,6 +130,63 @@ with tempfile.TemporaryDirectory() as profile, sync_playwright() as pw:
     assert page.input_value("article input") == "Projeto Alfa"
     assert page.input_value("#urgency") == "atrasado"
     assert page.input_value(".due input") == "2026-11-30"
-    context.close()
-    server.shutdown()
-    server.server_close()
+
+
+def check_extension(pw, folder, pilot):
+    manifest = json.loads((folder / "manifest.json").read_text(encoding="utf-8"))
+    assert manifest["manifest_version"] == 3
+    assert manifest.get("permissions", []) == (["activeTab", "scripting"] if pilot else [])
+    assert "host_permissions" not in manifest
+    # Chromium assigns unpacked extensions without a manifest key a path-based ID on Linux.
+    digest = hashlib.sha256(str(folder).encode()).hexdigest()[:32]
+    identifier = "".join(chr(97 + int(c, 16)) for c in digest)
+    with tempfile.TemporaryDirectory() as profile:
+        context = pw.chromium.launch_persistent_context(
+            profile, channel="chromium", headless=True,
+            args=[f"--disable-extensions-except={folder}", f"--load-extension={folder}"])
+        try:
+            page = context.new_page()
+            page.set_default_timeout(10000)
+            page.goto(f"chrome-extension://{identifier}/popup.html")
+            assert page.evaluate("chrome.runtime.id") == identifier
+            actual = page.evaluate("chrome.runtime.getManifest()")
+            for field in ("name", "version", "manifest_version", "action"):
+                assert actual[field] == manifest[field]
+            assert sorted(actual.get("permissions", [])) == sorted(manifest.get("permissions", []))
+            assert page.locator("#ro-check").count() == int(pilot)
+            exercise(page)
+            print("MV3 popup passed", actual["name"], actual["version"])
+        finally:
+            context.close()
+
+
+def check_loopback(pw):
+    handler = partial(SimpleHTTPRequestHandler, directory=str(Path("extension").resolve()))
+    with ThreadingHTTPServer(("127.0.0.1", 0), handler) as server:
+        Thread(target=server.serve_forever, daemon=True).start()
+        try:
+            browser = pw.chromium.launch(executable_path=shutil.which("chromium"))
+            page = browser.new_page()
+            page.goto(f"http://127.0.0.1:{server.server_port}/popup.html")
+            exercise(page)
+            browser.close()
+            print("Local HTTP popup passed")
+        finally:
+            server.shutdown()
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--mv3", action="store_true")
+    args = parser.parse_args()
+    with sync_playwright() as pw:
+        if args.mv3:
+            check_extension(pw, Path("extension").resolve(), False)
+            with tempfile.TemporaryDirectory() as folder:
+                version = json.loads(Path("extension/manifest.json").read_text())["version"]
+                pilot_zip = Path("dist") / f"SEI-AUTO-RO-{version}.zip"
+                with ZipFile(pilot_zip) as archive:
+                    archive.extractall(folder)
+                check_extension(pw, Path(folder).resolve(), True)
+        else:
+            check_loopback(pw)

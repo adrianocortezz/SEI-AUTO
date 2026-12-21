@@ -60,3 +60,22 @@ jobs:
           output = subprocess.check_output([str(cli), str(workspace / 'examples/prazos.csv'), '--hoje', '2026-12-01'], cwd=temp)
           rows = json.loads(output)
           assert len(rows) == 4 and rows[0]['status'] == 'atrasado' and rows[1]['status'] == 'vence_hoje'
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install playwright==1.58.0
+      - run: python -m playwright install chromium --no-shell
+      - run: python pilot/build.py
+      - name: Exercise both installed MV3 popups
+        run: python tests/browser_smoke.py --mv3
+      - name: Check RO selectors against intercepted synthetic pages
+        run: python pilot/test_ro.py
