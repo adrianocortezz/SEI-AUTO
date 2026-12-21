@@ -18,3 +18,9 @@ Reutilizar dados efêmeros do popup, sem permissões novas. Uma importação vá
 
 ## Registro local 1.4.0
 L1–L6 implementados no escopo sintético. Passaram 44 testes Python por execução em dois interpretadores, 15 Node, popup HTTP no Chromium e piloto RO com APIs simuladas. Instalação gerenciada e sessão institucional não verificadas.
+
+## 1.5.0 · Grade local (referência funcional 3.0)
+- L7 Ordenar dentro de cada grupo por prazo, título ou ID, nos dois sentidos. Datas ausentes ficam no fim. Comparação numérica de IDs. Aplicar antes de recortar páginas. Node cobre limites, grupos mistos e preservação da entrada.
+- L8 Densidade compacta opcional. Guardar ordenação e densidade nas visões temporárias. Restaurar padrões ao importar. Chromium cobre restauração e 1000 registros.
+- L9 Recalcular resultados ao abrir prévia em lote após edição direta do projeto. Chromium deve excluir da prévia qualquer item que deixou de satisfazer o filtro.
+Decisão: sem armazenamento, novas permissões ou rede. Implementação independente MIT com assistência de IA.
