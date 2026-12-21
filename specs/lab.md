@@ -1,0 +1,12 @@
+# Lab 1.4 · MIT · Codex AI-assisted
+Fonte comportamental [histórico público 3.0–3.9.8](https://github.com/SEI-Pro/sei-pro/blob/master/pages/HISTORICO.md), última entrada 10/12/2026. O histórico mistura canais. Referências funcionais, sem reutilização de código ou ativos.
+
+## Inventário e critérios de aceitação
+- L1 (3.0, 3.5, 3.9.8) Agrupar por projeto ou vencimento antes da paginação. Preservar estado, filtros, contagem e limite de 50. Não inferir unidade ou data de envio ausentes.
+- L2 (3.9.5) Pastas locais de documentos, busca, filtro hierárquico, criação e movimentação por caminho. Até quatro níveis. Sem gravação compartilhada.
+- L3 (3.9.6) Editar título sintético sem alterar ID, estado ou demandas.
+- L4 (3.6, 3.9.8) Atribuir projeto após prévia dos IDs filtrados de todas as páginas e confirmação. Cancelar sem efeitos.
+- Pendentes 3.1–3.4: conectores do agente, proteção de downloads, estilos, links e criação em lote. 3.5–3.9: unidade de envio, documentos em lote, menus, árvore e capa completas. 3.9.1–3.9.8: imagens e mascaramento do agente, avisos de atribuição, blocos, sessão, editor, PDF, upload e navegação no SEI. Verificar separadamente permissões, contratos e dados de teste. Nenhuma equivalência integral presumida.
+
+## Decisão e testes
+Reutilizar dados efêmeros do popup, sem permissões novas. Uma importação válida descarta alterações. Node verifica L1/L2 com limites e colisões. Chromium verifica L1–L4 com dados sintéticos, cancelamento e texto literal.
