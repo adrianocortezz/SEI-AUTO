@@ -1,6 +1,6 @@
 import {Documents, Tasks} from "./session.mjs";
 let documents = new Documents();
-import {normalize, board, states, deadline, differences, dueLabels, pageOf} from "./core.mjs";
+import {readBoard, normalize, board, states, deadline, differences, dueLabels, pageOf} from "./core.mjs";
 const el = id => document.getElementById(id);
 const stars = new Set();
 let rows = normalize("fixture-v5", {rows:[
@@ -112,11 +112,13 @@ el("load").onclick = async () => {
   try {
     if (!file || file.size > 1048576) throw Error();
     const text = new TextDecoder("utf-8",{fatal:true}).decode(await file.arrayBuffer());
-    rows = normalize(profile, JSON.parse(text));
+    const imported = readBoard(profile, JSON.parse(text));
+    rows = imported.rows;
     stars.clear();
     page = 1;
-    el("urgency").value = el("reference").value = "";
-    el("warning").value = "7";
+    el("urgency").value = "";
+    el("reference").value = imported.reference;
+    el("warning").value = imported.warning;
     resetIndex();
     el("pending").checked = false;
     el("query").value = el("filter").value = "";

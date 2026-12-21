@@ -88,10 +88,24 @@ def parse_separator(value):
         raise argparse.ArgumentTypeError("Use vírgula ou ponto e vírgula.")
     return value
 
+def board_payload(rows, reference, warning):
+    if not rows or any(len(row["id"].encode("utf-16-le")) > 128 or
+                       row["id"].strip("\ufeff") != row["id"] for row in rows):
+        raise ValueError("Quadro exige registros com IDs de até 64 unidades UTF-16.")
+    return {
+        "schema": "sei-auto.deadlines.v1",
+        "reference": reference.isoformat(),
+        "warning": warning,
+        "rows": [{"id": row["id"], "due": row["vencimento"]} for row in rows],
+    }
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(allow_abbrev=False, description="Controle de prazos informados pelo usuário")
     parser.add_argument("csv")
-    parser.add_argument("--hoje", type=parse_today, default=date.today())
+    parser.add_argument("--hoje", type=parse_today)
+    parser.add_argument("--quadro", action="store_true",
+                        help="Gerar JSON prazos-v1 para o quadro (exige --hoje)")
     parser.add_argument("--alerta", type=parse_warning, default=7)
     parser.add_argument("--separador", type=parse_separator, default=",",
                         help="Separador do CSV (padrão: vírgula)")
@@ -105,6 +119,10 @@ def main(argv=None):
     args, unknown = parser.parse_known_args(argv)
     if unknown:
         parser.error("Argumentos desconhecidos. Consulte --help.")
+    if args.quadro:
+        if args.hoje is None or not 0 <= args.alerta <= 365:
+            parser.error("Informe --hoje e alerta de 0 a 365 dias para o quadro.")
+        args.max_registros = min(1000, args.max_registros)
     try:
         with open(args.csv, "rb") as source:
             data = bytearray()
@@ -116,9 +134,10 @@ def main(argv=None):
         if len(data) > args.max_bytes:
             raise ValueError("Limite de bytes excedido.")
         with io.StringIO(data.decode("utf-8-sig"), newline="") as stream:
-            rows = report(stream, args.hoje, args.alerta, args.separador,
+            rows = report(stream, args.hoje or date.today(), args.alerta, args.separador,
                           max_records=args.max_registros)
-        print(json.dumps(rows, ensure_ascii=True, indent=2))
+        output = board_payload(rows, args.hoje, args.alerta) if args.quadro else rows
+        print(json.dumps(output, ensure_ascii=True, indent=2))
     except UnicodeDecodeError:
         message = "O arquivo CSV deve estar em UTF-8."
     except csv.Error:

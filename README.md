@@ -32,7 +32,7 @@ Use somente dados sintéticos. Descompacte a distribuição e abra o terminal ne
 
 Use synthetic data only. Unzip the distribution and open a terminal there with a Python 3.10+ virtual environment activated. Run the commands below. Extract extension.zip separately and choose **Load unpacked** in chrome://extensions developer mode where permitted. Select the matching fixture profile and import the JSON example. Search by title, ID or project, toggle stars, compare text by line or check deadlines against an explicit reference date. Import resets the board. Closing the popup clears all state. These are synthetic profiles without live SEI access.
 
-    python -m pip install --no-index --no-deps sei_auto-1.2.2-py3-none-any.whl
+    python -m pip install --no-index --no-deps sei_auto-1.3.0-py3-none-any.whl
     sei-auto examples/prazos.csv --hoje 2026-12-01
     sei-auto-export n8n
     sei-auto-export gemini
@@ -69,3 +69,11 @@ A versão offline não exige permissões de navegador. O piloto RO é separado e
 Use até 128 caracteres. Por exemplo, **saude licitacao** encontra o título “Licitação” no projeto “Saúde”. Os termos podem aparecer em qualquer ordem no mesmo registro ou documento. A busca preserva a grafia original.
 
 Search up to 128 UTF-16 units across title, project and ID or across document name and content. All words must occur in the same entry, in any order. Portuguese accents and case are ignored during matching.
+
+### 1.3.0 · Importar prazos do CSV / Import CSV deadlines
+
+    sei-auto examples/prazos.csv --quadro --hoje 2026-12-01 --alerta 7 > quadro.json
+
+Em **Importar JSON local**, escolha **prazos-v1** e abra o JSON gerado em UTF-8 ou o exemplo `examples/quadro.json`. Use um arquivo novo para a saída. O redirecionamento do shell substitui o conteúdo existente. Referência obrigatória, alerta de 0 a 365 dias, 1 a 1000 registros e IDs de até 64 unidades UTF-16. O quadro recalcula os prazos e usa “Sem estado” para o processo. Uma importação válida limpa o quadro anterior e seus documentos. Use apenas dados sintéticos.
+
+Select **prazos-v1** under **Importar JSON local** and choose the UTF-8 JSON output or the included example. Redirect to a new file to avoid overwriting existing data. Use an explicit reference, 0–365 warning days, 1–1000 synthetic rows and IDs of at most 64 UTF-16 units. The board recalculates deadlines and leaves the process state unknown. Successful imports reset the board and document index.

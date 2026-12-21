@@ -125,3 +125,31 @@ test("F05.2 search terms cannot leak across documents", () => {
   assert.deepEqual(docs.search("orgao versao"), []);
   assert.equal(docs.search("").length,2);
 });
+
+import {readBoard} from "../extension/core.mjs";
+test("B1–3 CSV CLI to board, including non-default alert", () => {
+  const run = warning => {
+    const result = spawnSync(process.env.PYTHON || "python",
+      ["-m","sei_auto","examples/prazos.csv","--quadro","--hoje","2026-12-01","--alerta",String(warning)],
+      {encoding:"utf8",timeout:10000});
+    assert.equal(result.status,0,result.stderr);
+    return JSON.parse(result.stdout);
+  };
+  assert.deepEqual(run(7), JSON.parse(readFileSync("examples/quadro.json","utf8")));
+  const {rows,reference,warning} = readBoard("prazos-v1",run(5));
+  assert.equal(warning,5);
+  assert.deepEqual(rows.map(r=>deadline(r.due,reference,warning)),
+    ["atrasado","vence_hoje","em_dia","em_dia"]);
+  assert.ok(rows.every(r=>r.state === "unknown"));
+});
+
+test("B2 refuse schema drift, duplicate ids and malformed dates", () => {
+  const data = JSON.parse(readFileSync("examples/quadro.json","utf8"));
+  const item = data.rows[0];
+  for (const change of [{rows:[]},{warning:true},{warning:366},{reference:"2026-02-29"},
+    {schema:"future"},{extra:true},{rows:[item,item]},{rows:[{...item,status:"active"}]},
+    {rows:[{...item,due:"2026-13-01"}]},{rows:[{...item,id:"😀".repeat(33)}]},
+    {rows:Array(1001).fill(item)}]) {
+    assert.throws(()=>readBoard("prazos-v1",{...data,...change}),/RECORD|DATE|LAYOUT|WINDOW/);
+  }
+});

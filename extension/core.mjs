@@ -89,3 +89,28 @@ export function pageOf(groups, reference, warning, filter, requested) {
   for (const row of selected.slice((page-1)*50,page*50)) visible[row.item.state].push(row);
   return {visible,counts,page,pages,total:selected.length};
 }
+
+function exactFields(value, keys) {
+  return value !== null && typeof value === "object" && !Array.isArray(value) &&
+    Object.keys(value).length === keys.length && keys.every(key => Object.hasOwn(value,key));
+}
+
+export function readBoard(profile, data) {
+  if (profile !== "prazos-v1") return {rows:normalize(profile,data), reference:"", warning:7};
+  if (!exactFields(data, ["schema","reference","warning","rows"]) ||
+      data.schema !== "sei-auto.deadlines.v1" || !Array.isArray(data.rows) ||
+      !data.rows.length || data.rows.length > 1000) throw Error("LAYOUT");
+  const {reference,warning} = data;
+  deadline(reference,reference,warning);
+  const seen = new Set();
+  const rows = Array.from(data.rows, entry => {
+    if (!exactFields(entry, ["id","due"])) throw Error("RECORD");
+    const {id,due} = entry;
+    if (typeof id !== "string" || !id || id.trim() !== id || id.length > 64 || seen.has(id))
+      throw Error("RECORD");
+    day(due);
+    seen.add(id);
+    return {id, title:"Prazo importado", state:"unknown", due};
+  });
+  return {rows,reference,warning};
+}

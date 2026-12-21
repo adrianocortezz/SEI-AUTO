@@ -120,6 +120,20 @@ with tempfile.TemporaryDirectory() as profile, sync_playwright() as pw:
     assert page.locator("article").count() == 1
     assert page.input_value(".due input") == "2025-01-02"
     assert page.input_value("#reference") == "2024-12-31"
+    page.select_option("#profile", "prazos-v1")
+    page.set_input_files("#file", "examples/quadro.json")
+    page.click("#load")
+    page.get_by_text("4 registros importados").wait_for()
+    assert page.input_value("#reference") == "2026-12-01"
+    assert page.locator(".due output").all_inner_texts() == ["Atrasado", "Vence hoje", "Próximo", "Em dia"]
+    page.select_option("#urgency", "atrasado")
+    page.fill("article input", "Projeto Alfa")
+    page.set_input_files("#file", "examples/v5.json")
+    page.click("#load")
+    page.get_by_text("Importação recusada", exact=False).wait_for()
+    assert page.input_value("article input") == "Projeto Alfa"
+    assert page.input_value("#urgency") == "atrasado"
+    assert page.input_value(".due input") == "2026-11-30"
     context.close()
     server.shutdown()
     server.server_close()
