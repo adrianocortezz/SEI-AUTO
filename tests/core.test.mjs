@@ -201,3 +201,12 @@ test("L10 deadline operator, leap day, exclusive upper bound and missing referen
   assert.deepEqual(ids("-prazo:<2d",""),[]);
   assert.deepEqual(ids("prazo:<366d"),[]);
 });
+test("L11 reject blank and stale task edits", () => {
+  const tasks = new Tasks();
+  tasks.add("A");
+  const [task] = tasks.items;
+  assert.throws(() => tasks.rename(task," "));
+  assert.equal(task.title,"A");
+  tasks.remove(task);
+  assert.throws(() => tasks.rename(task,"B"));
+});

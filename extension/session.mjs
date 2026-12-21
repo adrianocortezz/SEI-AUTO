@@ -64,6 +64,11 @@ export class Tasks {
     this.#items.push({title, done:false});
   }
 
+  rename(task, value) {
+    if (!this.#items.includes(task)) throw Error("MISSING");
+    task.title = bounded(value,120);
+  }
+
   get pending() { return this.#items.filter(item => !item.done).length; }
   get items() { return this.#items.slice(); }
   remove(task) { this.#items = this.#items.filter(item => item !== task); }

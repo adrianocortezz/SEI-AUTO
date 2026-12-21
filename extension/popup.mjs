@@ -272,7 +272,11 @@ function taskPanel(item) {
         }
       };
       label.append(check, task.title);
-      line.append(label, button("Excluir", () => {
+      const rename = button("Renomear", () => edit("Demanda · até 120 caracteres",item.id,task.title,120,value => {
+        tasks.rename(task,value);
+        update();
+      }));
+      line.append(label, rename, button("Excluir", () => {
         tasks.remove(task);
         if (el("pending").checked && !tasks.pending) render();
         else update();
