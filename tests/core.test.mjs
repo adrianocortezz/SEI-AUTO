@@ -192,3 +192,12 @@ test("L7 sorting within groups before pagination", () => {
   assert.equal(sort("-due")[0].item.id,"100");
   assert.equal(active[0].id,"0");
 });
+test("L10 deadline operator, leap day, exclusive upper bound and missing reference", () => {
+  const rows = ["2024-02-27","2024-02-28","2024-02-29","2024-03-01",null]
+    .map((due,i) => ({id:String(i),title:"a",state:"active",due}));
+  const ids = (query,ref="2024-02-28") => board(rows,query,"",new Set(),false,ref).active.map(x => x.id);
+  assert.deepEqual(ids("prazo:<2d"),["1","2"]);
+  assert.deepEqual(ids("-prazo:<2d"),["0","3","4"]);
+  assert.deepEqual(ids("-prazo:<2d",""),[]);
+  assert.deepEqual(ids("prazo:<366d"),[]);
+});

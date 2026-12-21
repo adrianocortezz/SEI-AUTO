@@ -103,6 +103,11 @@ def exercise(page):
     assert page.inner_text(".due output") == "Aguardando confirmação"
     page.get_by_role("button", name="Salvar prazo X", exact=True).click()
     assert page.inner_text(".due output") == "Próximo"
+    page.fill("#query", "prazo:<1d")
+    assert not page.locator("article").count()
+    page.fill("#query", "prazo:<2d")
+    assert page.locator("article").count() == 1
+    page.fill("#query", "")
     page.fill("#warning", "0")
     assert page.inner_text(".due output") == "Em dia"
     page.fill("#reference", "2024-03-01")

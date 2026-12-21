@@ -105,7 +105,8 @@ function render(focusId) {
   const container = el("board");
   container.replaceChildren();
   const visible = el("pending").checked ? rows.filter(row => row.tasks?.pending) : rows;
-  const groups = board(visible, el("query").value, el("filter").value, stars, el("only").checked);
+  const groups = board(visible, el("query").value, el("filter").value, stars, el("only").checked,
+    el("reference").validity.valid ? el("reference").value : "");
   container.classList.toggle("compact",el("compact").checked);
   const result = updatePage(groups);
   for (const [state,items] of result.buckets) {

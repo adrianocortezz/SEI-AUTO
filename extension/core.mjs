@@ -31,10 +31,15 @@ export function searchPredicate(query) {
   };
 }
 
-export function board(rows, query, filter, favorites, only) {
+export function board(rows, query, filter, favorites, only, reference = "") {
   const terms = fold(query).split(/\s+/u).filter(Boolean).map(token => {
     const exclude = token.startsWith("-") && token.length > 1;
     const word = exclude ? token.slice(1) : token;
+    if (word.startsWith("prazo:")) {
+      const days = /^prazo:<(\d{1,3})d$/u.exec(word)?.[1];
+      if (!reference || !days || Number(days) > 365 || !Number(days)) return {invalid:true};
+      return {exclude, days:Number(days), start:day(reference)};
+    }
     const parts = /^(id|titulo|projeto|estado):(.+)$/u.exec(word);
     return {exclude, field:parts?.[1], value:parts?.[2] ?? word};
   });
@@ -43,7 +48,12 @@ export function board(rows, query, filter, favorites, only) {
     if (filter && item.state !== filter || only && !favorites.has(item.id)) continue;
     const fields = {titulo:fold(item.title), id:fold(item.id), projeto:fold(item.project || ""),
       estado:fold(states[item.state] || "")};
-    if (terms.every(({exclude,field,value}) => {
+    if (terms.every(({exclude,field,value,days,start,invalid}) => {
+      if (invalid) return false;
+      if (days) {
+        const distance = item.due ? day(item.due) - start : Infinity;
+        return (distance >= 0 && distance < days) !== exclude;
+      }
       const hit = field ? fields[field].includes(value) :
         [fields.titulo,fields.id,fields.projeto].some(text => text.includes(value));
       return hit !== exclude;
