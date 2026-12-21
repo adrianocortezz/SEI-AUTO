@@ -79,15 +79,11 @@ export const dueLabels = {
   em_dia: "Em dia", sem_data: "Sem vencimento", indefinido: "Sem classificação"
 };
 
-export function pageOf(groups, reference, warning, filter, requested, mode = "state") {
+export function pageOf(groups, reference, warning, filter, requested, mode = "state", order = "due") {
   const counts = Object.fromEntries(Object.keys(dueLabels).map(k => [k, 0]));
   const selected = [];
   for (const items of Object.values(groups)) {
-    const sorted = items.slice().sort((a,b) => {
-      const left = a.due || "~", right = b.due || "~";
-      return left < right ? -1 : left > right ? 1 : 0;
-    });
-    for (const item of sorted) {
+    for (const item of items) {
       const status = !item.due ? "sem_data" :
         reference ? deadline(item.due, reference, warning) : "indefinido";
       counts[status]++;
@@ -98,15 +94,21 @@ export function pageOf(groups, reference, warning, filter, requested, mode = "st
   const page = Math.min(Math.max(1,requested),pages);
   const byState = mode === "state";
   const key = ({item}) => byState ? item.state : mode === "due" ? item.due || "" : item.project || "";
-  if (!byState) {
-    const compare = new Intl.Collator("pt-BR").compare;
-    selected.sort((a,b) => {
-      const x = key(a), y = key(b);
-      if (x === y) return 0;
+  const compare = new Intl.Collator("pt-BR",{numeric:true}).compare;
+  const field = order.replace(/^-/, "");
+  const direction = order.startsWith("-") ? -1 : 1;
+  const rank = Object.keys(states);
+  selected.sort((a,b) => {
+    const x = key(a), y = key(b);
+    if (x !== y) {
+      if (byState) return rank.indexOf(x) - rank.indexOf(y);
       if (!x || !y) return x ? -1 : 1;
       return compare(x,y) || (x < y ? -1 : 1);
-    });
-  }
+    }
+    const left = a.item[field], right = b.item[field];
+    if (!left || !right) return Number(Boolean(right)) - Number(Boolean(left));
+    return direction * compare(left,right);
+  });
   const buckets = new Map(byState ? Object.keys(states).map(k => [k,[]]) : []);
   for (const row of selected.slice((page-1)*50,page*50)) {
     const group = key(row);

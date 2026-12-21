@@ -183,3 +183,12 @@ test("L5 field restrictions and exclusion", () => {
   assert.equal(query("titulo:teste"),0);
   assert.equal(query("-oficio"),0);
 });
+test("L7 sorting within groups before pagination", () => {
+  const active = Array.from({length:51},(_,i) => ({state:"active",id:String(i),project:"A"}));
+  const pending = [{state:"pending",id:"100",project:"A",due:"2026-01-01"}];
+  const sort = order => pageOf({active,pending},"",7,"",1,"project",order).buckets.get("A");
+  assert.equal(sort("-id")[0].item.id,"100");
+  assert.equal(sort("id")[49].item.id,"49");
+  assert.equal(sort("-due")[0].item.id,"100");
+  assert.equal(active[0].id,"0");
+});

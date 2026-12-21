@@ -33,3 +33,4 @@ Escopo sintético da grade, demandas e documentos. Fonte comportamental S2 do in
 - L13 1.9 Exportar JSON sintético explícito com quadro inteiro, estrelas, prazos, projetos, demandas e índice, sem visões, rascunhos ou preferências. Node valida formato e Chromium verifica download.
 - L14 2.0 Restaurar arquivo de até 24 MiB, validando formato fechado, limites, datas e duplicidade antes de substituir a sessão. Node testa entradas inválidas. Chromium testa ida e volta e preservação após falha.
 Plano por versão: implementar, testar regressão, registrar commit, empacotar. Verificar CI da integração. Canais institucionais e credenciais fora do escopo.
+L7–9 · 1.5.0 · Grid sorting, density and fresh batch selection · Node 16, Python 44, Chromium HTTP e piloto simulado OK. MIT, AI-assisted.

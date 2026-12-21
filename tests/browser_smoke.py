@@ -58,12 +58,15 @@ def exercise(page):
     expect(page.locator("html")).to_have_css("color-scheme", "dark")
     page.select_option("#theme", "auto")
     page.fill("#query", "projeto:teste")
+    page.check("#compact")
     page.click("#remember")
     page.fill("#change", "Fila")
     page.click("#apply")
     page.fill("#query", "id:outro")
     expect(page.locator("article")).to_have_count(0)
+    page.uncheck("#compact")
     page.select_option("#views", "Fila")
+    assert page.is_checked("#compact")
     expect(page.locator("article")).to_have_count(1)
     page.click("#documents summary")
     for name, text in [("Ação", "Um"), ("B", "Dois")]:
@@ -128,12 +131,20 @@ def exercise(page):
     page.get_by_text("1000 registros importados").wait_for()
     assert page.input_value("#reference") == ""
     assert page.locator("article").count() == 50
+    assert not page.is_checked("#compact")
+    page.select_option("#sort", "-id")
+    expect(page.locator("article span").first).to_have_text("999 · Exemplo")
+    page.select_option("#sort", "due")
     page.locator("article input").first.fill("Projeto Saúde")
     page.click("#next")
     assert page.locator("article span").first.inner_text() == "50 · Exemplo"
     page.fill("#query", "saude exemplo")
     assert page.locator("article").count() == 1
     assert page.input_value("article input") == "Projeto Saúde"
+    page.fill("article input", "Outro")
+    page.click("#batch")
+    assert not page.locator("#editor").is_visible()
+    assert not page.locator("article").count()
     page.fill("#query", "")
     page.fill("#reference", "2024-12-31")
     page.locator(".due input").first.fill("2025-01-01")

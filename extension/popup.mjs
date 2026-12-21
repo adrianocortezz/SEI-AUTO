@@ -73,15 +73,8 @@ function updatePage(groups) {
   el("hint").value = !valid ? "Confira a data e o alerta inteiro de 0 a 365 dias." :
     !reference ? "Escolha uma referência para classificar os vencimentos." : "";
   if (!reference && el("urgency").value !== "sem_data") el("urgency").value = "";
-  const result = pageOf(groups,reference,el("warning").valueAsNumber,el("urgency").value,page,el("group").value);
+  const result = pageOf(groups,reference,el("warning").valueAsNumber,el("urgency").value,page,el("group").value,el("sort").value);
   el("batch").disabled = !result.total;
-  el("batch").onclick = () => edit("Projeto para " + result.total + " registros · todas as páginas",
-    result.matches.map(item => JSON.stringify(item.id) + " → " + (item.project || "Sem projeto")).join("\n"),
-    "",64, value => {
-      if (!value) throw Error("EMPTY");
-      for (const item of result.matches) item.project = value;
-      render();
-    });
   for (const option of el("urgency").options) {
     if (!option.value) continue;
     option.disabled = !reference && option.value !== "sem_data";
@@ -91,8 +84,20 @@ function updatePage(groups) {
   el("previous").disabled = page === 1;
   el("next").disabled = page === result.pages;
   el("total").value = result.total + " resultados · " + page + " de " + result.pages;
-  return result.buckets;
+  return result;
 }
+el("batch").onclick = () => {
+  const result = render();
+  if (!result.total) return;
+  edit("Projeto para " + result.total + " registros · todas as páginas",
+    result.matches.map(item => JSON.stringify(item.id) + " → " + (item.project || "Sem projeto")).join("\n"),
+    "",64, value => {
+      if (!value) throw Error("EMPTY");
+      for (const item of result.matches) item.project = value;
+      render();
+    });
+};
+
 el("previous").onclick = () => { page--; render(); };
 el("next").onclick = () => { page++; render(); };
 
@@ -101,7 +106,9 @@ function render(focusId) {
   container.replaceChildren();
   const visible = el("pending").checked ? rows.filter(row => row.tasks?.pending) : rows;
   const groups = board(visible, el("query").value, el("filter").value, stars, el("only").checked);
-  for (const [state,items] of updatePage(groups)) {
+  container.classList.toggle("compact",el("compact").checked);
+  const result = updatePage(groups);
+  for (const [state,items] of result.buckets) {
     if (!items.length) continue;
     const heading = document.createElement("h2");
     const mode = el("group").value;
@@ -144,6 +151,7 @@ function render(focusId) {
     }
   }
   if (!container.childElementCount) container.textContent = "Nenhum resultado";
+  return result;
 }
 const scheme = matchMedia("(prefers-color-scheme: dark)");
 function applyTheme() {
@@ -153,7 +161,7 @@ function applyTheme() {
 scheme.onchange = el("theme").onchange = applyTheme;
 applyTheme();
 
-const filters = ["group","query","filter","only","pending","urgency","reference","warning"];
+const filters = ["sort","compact","group","query","filter","only","pending","urgency","reference","warning"];
 const views = new Map();
 function refreshViews(name = "") {
   el("views").replaceChildren(new Option("Escolha uma visão",""),
@@ -197,6 +205,8 @@ el("load").onclick = async () => {
     const imported = readBoard(profile, JSON.parse(text));
     rows = imported.rows;
     el("group").value = "state";
+    el("sort").value = "due";
+    el("compact").checked = false;
     stars.clear();
     views.clear();
     refreshViews();

@@ -40,3 +40,5 @@ h2 {overflow-wrap:anywhere}
 [data-theme="dark"] .due {background:#24394e}
 [data-theme="dark"] #hint {color:#c5d6e2}
 [data-theme="dark"] .due output[data-status="atrasado"] {color:#ffab99}
+#board.compact :is(article,details,.due) {padding:4px;margin:2px 0;font-size:13px}
+#board.compact :is(input,button) {padding:4px;margin:1px 0}
