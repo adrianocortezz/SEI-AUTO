@@ -10,3 +10,8 @@ Fonte comportamental [histórico público 3.0–3.9.8](https://github.com/SEI-Pr
 
 ## Decisão e testes
 Reutilizar dados efêmeros do popup, sem permissões novas. Uma importação válida descarta alterações. Node verifica L1/L2 com limites e colisões. Chromium verifica L1–L4 com dados sintéticos, cancelamento e texto literal.
+
+## Segundo incremento
+- L5 (3.0) Termos de quadro com id:, titulo:, projeto:, estado: e exclusão por sinal negativo. Testes Node por campo. Guardar até 10 visões temporárias com filtros e agrupamento, descartadas em importação bem-sucedida. Testar restauração no navegador.
+- L6 (3.3) Tema automático, claro e escuro no popup. Verificar esquema calculado em Chromium.
+- Continuam pendentes sincronização, backup do agente e anexos PDF (3.7), módulo institucional e formatação do editor (3.9.6–7).
