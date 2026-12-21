@@ -32,7 +32,7 @@ Use somente dados sintéticos. Descompacte a distribuição e abra o terminal ne
 
 Use synthetic data only. Unzip the distribution and open a terminal there with a Python 3.10+ virtual environment activated. Run the commands below. Extract extension.zip separately and choose **Load unpacked** in chrome://extensions developer mode where permitted. Select the matching fixture profile and import the JSON example. Search by title, ID or project, toggle stars, compare text by line or check deadlines against an explicit reference date. Import resets the board. Closing the popup clears all state. These are synthetic profiles without live SEI access.
 
-    python -m pip install --no-index --no-deps sei_auto-1.3.1-py3-none-any.whl
+    python -m pip install --no-index --no-deps sei_auto-1.4.0-py3-none-any.whl
     sei-auto examples/prazos.csv --hoje 2026-12-01
     sei-auto-export n8n
     sei-auto-export gemini
@@ -91,3 +91,9 @@ The **browser** job loads both unpacked extensions in separate temporary Chromiu
     CI=true python pilot/test_ro.py
 
 Sem a opção --mv3, o teste usa HTTP local e o Chromium do sistema. Without --mv3 the test uses loopback HTTP and the system Chromium.
+
+## 1.4.0 · Quadro e documentos / Board and documents
+Com assistência de IA, implementação independente MIT. [Escopo e fontes](specs/lab.md).
+Use apenas dados sintéticos. Combine `projeto:obras -titulo:minuta`, agrupe por vencimento e salve até dez visões de filtros e agrupamento. Editar título preserva o ID. A atribuição de projeto substitui o projeto de **todos os resultados filtrados**, inclusive em outras páginas. Revise os IDs antes de confirmar. Para criar subpastas, informe `Atas/Anual` ao indexar ou mover. Pastas vazias desaparecem. O tema acompanha o sistema ou pode ser escolhido. Fechar o popup ou importar outro quadro com sucesso descarta documentos, edições e visões.
+
+Independent AI-assisted MIT implementation. Use synthetic data only. Combine field searches and exclusions, group by due date or project and save up to ten filter views. Renaming keeps the ID. Review the list before applying a project to **every matching record across pages**. Use a path such as `Minutes/Annual` to file or move a document. Empty folders disappear. Choose system, light or dark theme. Closing the popup or successfully importing a board discards edits, documents and views.

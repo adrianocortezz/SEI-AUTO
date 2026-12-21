@@ -5,6 +5,7 @@
 <script type="module" src="popup.mjs"></script></head>
 <body><main>
 <h1>SEI-AUTO</h1>
+<label>Tema <select id="theme"><option value="auto">Automático</option><option value="light">Claro</option><option value="dark">Escuro</option></select></label>
 <p>Somente dados sintéticos · Tudo é descartado ao fechar.</p>
 <details><summary>Importar JSON local</summary>
 <select id="profile" aria-label="Perfil"><option>fixture-v4</option><option>fixture-v5</option><option>prazos-v1</option></select>
@@ -21,14 +22,26 @@
 <label>Alerta em dias <input type="number" min="0" max="365" required id="warning" value="7"></label>
 <select id="urgency" aria-label="Filtrar por prazo"><option value="">Todos os prazos</option></select>
 <output id="hint"></output></div>
+<label>Agrupar por <select id="group"><option value="state">Estado</option>
+<option value="project">Projeto</option><option value="due">Vencimento</option></select></label>
+<button id="batch">Definir projeto em lote</button>
+<dialog id="editor" aria-labelledby="caption">
+<h2 id="caption"></h2><pre id="preview"></pre>
+<input id="change" aria-labelledby="caption"><output id="error" role="alert"></output>
+<button id="apply">Confirmar</button> <button id="cancel">Cancelar</button>
+</dialog>
 <div id="pager"><button id="previous">Anterior</button><output id="total"></output><button id="next">Próxima</button></div>
-<p>Busque por palavras em qualquer ordem, com ou sem acentos.</p>
+<p>Combine palavras sem acentos ou use id:, titulo:, projeto: e estado:. Exemplo de exclusão com -titulo:minuta.</p>
+<label>Visões <select id="views"><option value="">Escolha uma visão</option></select></label>
+<button id="remember">Salvar visão</button><button id="forget" disabled>Excluir visão</button>
 <div id="board"></div>
 <details><summary>Conferir prazo</summary>
 <label>Referência <input type="date" id="ref"></label>
 <label>Vencimento <input type="date" id="due"></label>
 <output id="result"></output></details>
 <details id="documents"><summary>Documentos e comparação por linha</summary>
+<label>Filtrar pasta e subpastas <select id="folders"><option value="">Todas</option></select></label>
+<input id="path" maxlength="120" placeholder="Pasta/subpasta (opcional)" aria-label="Pasta de destino">
 <input id="name" maxlength="80" placeholder="Nome único" aria-label="Nome do documento">
 <textarea id="text" maxlength="8192" placeholder="Texto sintético" aria-label="Conteúdo"></textarea>
 <button id="save">Indexar</button><output id="message"></output>

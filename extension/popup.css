@@ -25,3 +25,18 @@ button:disabled {opacity:.6;cursor:default}
 .due output {margin-left:auto}
 .due output[data-status="atrasado"] {color:#9d241a}
 #hint {font-size:13px;color:#34536b}
+dialog {width:80%;border:1px solid #8499aa;border-radius:10px;color:inherit}
+dialog::backdrop {background:#16324a66}
+#preview {max-height:160px;overflow:auto}
+#change {width:94%}
+#folders {max-width:230px}
+h2 {overflow-wrap:anywhere}
+#theme {float:none}
+#views {max-width:180px}
+:root[data-theme="dark"] {color-scheme:dark}
+[data-theme="dark"] body {background:#111d29;color:#e1ecf4}
+[data-theme="dark"] :is(article,details,dialog,#board details) {background:#1b2c3e;color:#edf5fa;border-color:#597084}
+[data-theme="dark"] h2 {color:#83e2d3}
+[data-theme="dark"] .due {background:#24394e}
+[data-theme="dark"] #hint {color:#c5d6e2}
+[data-theme="dark"] .due output[data-status="atrasado"] {color:#ffab99}

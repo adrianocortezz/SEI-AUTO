@@ -8,18 +8,51 @@ function bounded(value, limit) {
 export class Documents {
   #texts = new Map();
 
-  add(name, text) {
+  #paths = new Map();
+
+  static path(value) {
+    if (value === "") return "";
+    const parts = bounded(value, 120).split("/").map(part => bounded(part, 40));
+    if (parts.length > 4 || parts.some(part => part === "." || part === "..")) throw Error("PATH");
+    return parts.join("/");
+  }
+
+  folder(name) { return this.#paths.get(name); }
+
+  move(name, path) {
+    if (!this.#texts.has(name)) throw Error("MISSING");
+    this.#paths.set(name, Documents.path(path));
+  }
+
+  folders() {
+    const paths = new Set();
+    for (const path of this.#paths.values()) {
+      const parts = path.split("/");
+      while (parts.length && path) {
+        paths.add(parts.join("/"));
+        parts.pop();
+      }
+    }
+    return [...paths].sort();
+  }
+
+  add(name, text, path = "") {
     const key = bounded(name, 80);
     bounded(text, 8192);
     if (this.#texts.size >= 40 || this.#texts.has(key)) throw Error("LIMIT");
+    this.#paths.set(key, Documents.path(path));
     this.#texts.set(key, text);
   }
 
-  search(query) {
-    return Array.from(this.#texts).filter(searchPredicate(query));
+  search(query, folder = "") {
+    const matches = searchPredicate(query);
+    return Array.from(this.#texts).filter(([name,text]) => {
+      const path = this.folder(name);
+      return (!folder || path === folder || path.startsWith(folder + "/")) && matches([name,text,path]);
+    });
   }
 
-  remove(name) { this.#texts.delete(name); }
+  remove(name) { this.#texts.delete(name); this.#paths.delete(name); }
 }
 
 export class Tasks {

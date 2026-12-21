@@ -153,3 +153,33 @@ test("B2 refuse schema drift, duplicate ids and malformed dates", () => {
     assert.throws(()=>readBoard("prazos-v1",{...data,...change}),/RECORD|DATE|LAYOUT|WINDOW/);
   }
 });
+
+test("L1 group before slicing, including prototype-like project names", () => {
+  const active = Array.from({length:51},(_,i) => ({state:"active",project:i ? "__proto__":"Z"}));
+  const view = pageOf({active},"",7,"",1,"project");
+  assert.equal(view.buckets.get("__proto__").length,50);
+  assert.equal(view.matches.length,51);
+  assert.equal(pageOf({active},"",7,"",2,"project").buckets.get("Z").length,1);
+  assert.equal(pageOf({active},"",7,"",1,"due").buckets.get("").length,50);
+});
+test("L2 path segments, accent search and atomic moves", () => {
+  const docs = new Documents();
+  docs.add("A","x","Órgão / Atas");
+  docs.add("B","y","Órgão2");
+  assert.deepEqual(docs.search("orgao","Órgão"),[["A","x"]]);
+  for (const path of ["../a","a//b","a/b/c/d/e","a".repeat(41)]) {
+    assert.throws(() => docs.move("A",path));
+    assert.equal(docs.folder("A"),"Órgão/Atas");
+  }
+  docs.move("A","");
+  docs.remove("B");
+  assert.deepEqual(docs.folders(),[]);
+});
+
+test("L5 field restrictions and exclusion", () => {
+  const rows = [{id:"A",title:"Ofício",project:"Teste",state:"pending"}];
+  const query = q => board(rows,q,"",new Set(),false).pending.length;
+  assert.equal(query("id:a titulo:oficio -projeto:outro estado:pendente"),1);
+  assert.equal(query("titulo:teste"),0);
+  assert.equal(query("-oficio"),0);
+});

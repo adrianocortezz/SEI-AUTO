@@ -15,3 +15,6 @@ Reutilizar dados efêmeros do popup, sem permissões novas. Uma importação vá
 - L5 (3.0) Termos de quadro com id:, titulo:, projeto:, estado: e exclusão por sinal negativo. Testes Node por campo. Guardar até 10 visões temporárias com filtros e agrupamento, descartadas em importação bem-sucedida. Testar restauração no navegador.
 - L6 (3.3) Tema automático, claro e escuro no popup. Verificar esquema calculado em Chromium.
 - Continuam pendentes sincronização, backup do agente e anexos PDF (3.7), módulo institucional e formatação do editor (3.9.6–7).
+
+## Registro local 1.4.0
+L1–L6 implementados no escopo sintético. Passaram 44 testes Python por execução em dois interpretadores, 15 Node, popup HTTP no Chromium e piloto RO com APIs simuladas. Instalação gerenciada e sessão institucional não verificadas.

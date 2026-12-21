@@ -78,7 +78,7 @@ class ExtensionShellTests(unittest.TestCase):
         self.assertEqual([a for t, a in parser.tags if t == "script"],
                          [{"type": "module", "src": "popup.mjs"}])
         for tag, attrs in parser.tags:
-            self.assertIn(tag, "html head title meta link script body main h1 p details summary select option input button label div output textarea pre".split())
+            self.assertIn(tag, "html head title meta link script body main h1 h2 dialog p details summary select option input button label div output textarea pre".split())
             for attr, value in attrs.items():
                 self.assertFalse(attr.startswith("on"))
                 if attr in ("src", "href"):

@@ -47,13 +47,41 @@ function dueEditor(item,status) {
   return line;
 }
 
+function edit(label, preview, value, max, save) {
+  if (el("load").disabled) return;
+  const dialog = el("editor");
+  const input = el("change");
+  el("caption").textContent = label;
+  el("preview").textContent = preview;
+  el("error").value = "";
+  input.maxLength = max;
+  input.value = value;
+  el("apply").onclick = () => {
+    try { save(input.value.trim()); }
+    catch { el("error").value = "Confira o valor e os limites indicados."; return; }
+    dialog.close();
+  };
+  dialog.onclose = () => { el("apply").onclick = null; };
+  el("cancel").onclick = () => dialog.close();
+  dialog.showModal();
+  input.select();
+}
+
 function updatePage(groups) {
   const valid = el("reference").validity.valid && el("warning").validity.valid;
   const reference = valid ? el("reference").value : "";
   el("hint").value = !valid ? "Confira a data e o alerta inteiro de 0 a 365 dias." :
     !reference ? "Escolha uma referência para classificar os vencimentos." : "";
   if (!reference && el("urgency").value !== "sem_data") el("urgency").value = "";
-  const result = pageOf(groups,reference,el("warning").valueAsNumber,el("urgency").value,page);
+  const result = pageOf(groups,reference,el("warning").valueAsNumber,el("urgency").value,page,el("group").value);
+  el("batch").disabled = !result.total;
+  el("batch").onclick = () => edit("Projeto para " + result.total + " registros · todas as páginas",
+    result.matches.map(item => JSON.stringify(item.id) + " → " + (item.project || "Sem projeto")).join("\n"),
+    "",64, value => {
+      if (!value) throw Error("EMPTY");
+      for (const item of result.matches) item.project = value;
+      render();
+    });
   for (const option of el("urgency").options) {
     if (!option.value) continue;
     option.disabled = !reference && option.value !== "sem_data";
@@ -63,7 +91,7 @@ function updatePage(groups) {
   el("previous").disabled = page === 1;
   el("next").disabled = page === result.pages;
   el("total").value = result.total + " resultados · " + page + " de " + result.pages;
-  return result.visible;
+  return result.buckets;
 }
 el("previous").onclick = () => { page--; render(); };
 el("next").onclick = () => { page++; render(); };
@@ -73,10 +101,13 @@ function render(focusId) {
   container.replaceChildren();
   const visible = el("pending").checked ? rows.filter(row => row.tasks?.pending) : rows;
   const groups = board(visible, el("query").value, el("filter").value, stars, el("only").checked);
-  for (const [state,items] of Object.entries(updatePage(groups))) {
+  for (const [state,items] of updatePage(groups)) {
     if (!items.length) continue;
     const heading = document.createElement("h2");
-    heading.textContent = states[state] + " · " + items.length;
+    const mode = el("group").value;
+    const label = mode === "state" ? states[state] : mode === "due" ?
+      state || "Sem prazo" : state ? "Projeto " + state : "Sem projeto";
+    heading.textContent = label + " · " + items.length;
     container.append(heading);
     for (const {item,status} of items) {
       const card = document.createElement("article");
@@ -97,14 +128,65 @@ function render(focusId) {
       project.maxLength = 64;
       project.value = item.project || "";
       project.oninput = () => { item.project = project.value; };
-      card.append(star,title,project);
+      const changeProject = button("Editar projeto", () => edit("Projeto · até 64 caracteres",item.id,item.project || "",64,value => {
+        item.project = value;
+        render(item.id);
+      }));
+      const rename = button("Editar título", () => edit("Título · até 256 caracteres",item.id,item.title,256,value => {
+        if (!value) throw Error("EMPTY");
+        item.title = value;
+        render(item.id);
+      }));
+      card.append(star,title,mode === "project" ? changeProject : project);
+      card.append(rename);
       container.append(card, dueEditor(item,status), taskPanel(item));
       if (focusId === item.id) star.focus();
     }
   }
   if (!container.childElementCount) container.textContent = "Nenhum resultado";
 }
-for (const id of ["query","filter","only","pending","urgency","reference","warning"]) el(id).oninput = () => { page = 1; render(); };
+const scheme = matchMedia("(prefers-color-scheme: dark)");
+function applyTheme() {
+  const mode = el("theme").value;
+  document.documentElement.dataset.theme = mode === "auto" ? (scheme.matches ? "dark" : "light") : mode;
+}
+scheme.onchange = el("theme").onchange = applyTheme;
+applyTheme();
+
+const filters = ["group","query","filter","only","pending","urgency","reference","warning"];
+const views = new Map();
+function refreshViews(name = "") {
+  el("views").replaceChildren(new Option("Escolha uma visão",""),
+    ...Array.from(views.keys(),key => new Option(key,key)));
+  el("views").value = name;
+  el("forget").disabled = !name;
+  el("remember").disabled = views.size >= 10;
+}
+for (const id of filters) el(id).oninput = () => {
+  refreshViews();
+  page = 1;
+  render();
+};
+el("remember").onclick = () => edit("Nome único · até 40 caracteres","Até 10 visões por importação","",40,name => {
+  if (!name || views.has(name) || views.size >= 10) throw Error("NAME");
+  views.set(name,filters.map(id => {
+    const field = el(id);
+    return [id,field.type === "checkbox" ? "checked" : "value"];
+  }).map(([id,key]) => [id,key,el(id)[key]]));
+  refreshViews(name);
+});
+el("views").onchange = () => {
+  const view = views.get(el("views").value);
+  el("forget").disabled = !view;
+  if (!view) return;
+  for (const [id,key,value] of view) el(id)[key] = value;
+  page = 1;
+  render();
+};
+el("forget").onclick = () => {
+  views.delete(el("views").value);
+  refreshViews();
+};
 el("load").onclick = async () => {
   const file = el("file").files[0];
   const profile = el("profile").value;
@@ -114,7 +196,10 @@ el("load").onclick = async () => {
     const text = new TextDecoder("utf-8",{fatal:true}).decode(await file.arrayBuffer());
     const imported = readBoard(profile, JSON.parse(text));
     rows = imported.rows;
+    el("group").value = "state";
     stars.clear();
+    views.clear();
+    refreshViews();
     page = 1;
     el("urgency").value = "";
     el("reference").value = imported.reference;
@@ -199,15 +284,26 @@ function taskPanel(item) {
 function renderIndex() {
   const index = el("index");
   index.replaceChildren();
-  for (const [name,text] of documents.search(el("search").value)) {
+  const select = el("folders");
+  const previous = select.value;
+  const paths = documents.folders();
+  select.replaceChildren(new Option("Todas",""), ...paths.map(path => new Option(path,path)));
+  if (paths.includes(previous)) select.value = previous;
+  for (const [name,text] of documents.search(el("search").value, select.value)) {
     const line = entry();
     const title = document.createElement("span");
-    title.textContent = name;
+    title.textContent = [documents.folder(name),name].filter(Boolean).join(" / ");
+    const move = button("Mover", () => edit("Mover para pasta", name + " · até 4 níveis de 40 caracteres, separados por /. Vazio para raiz.",
+      documents.folder(name),120,path => {
+        documents.move(name,path);
+        select.value = el("path").value = "";
+        renderIndex();
+      }));
     function load(id) {
       el(id).value = text;
       el("diff").textContent = "";
     }
-    line.append(title, button("Original", () => load("left")),
+    line.append(title, move, button("Original", () => load("left")),
       button("Revisão", () => load("right")), button("Remover", () => {
         documents.remove(name);
         el("message").value = "Removido do índice. Cópias no comparador permanecem.";
@@ -219,18 +315,23 @@ function renderIndex() {
 
 function resetIndex() {
   documents = new Documents();
-  for (const id of ["name","text","search","left","right","message"]) el(id).value = "";
+  for (const id of ["path","name","text","search","left","right","message"]) el(id).value = "";
   el("diff").textContent = "";
   renderIndex();
 }
 
+el("folders").onchange = () => {
+  el("path").value = el("folders").value;
+  renderIndex();
+};
 el("save").onclick = () => {
   try {
-    documents.add(el("name").value, el("text").value);
+    documents.add(el("name").value, el("text").value, el("path").value);
+    el("folders").value = "";
     el("name").value = el("text").value = el("search").value = "";
     el("message").value = "Documento indexado.";
     renderIndex();
-  } catch { el("message").value = "Confira nome único e conteúdo. Limite de 40 documentos."; }
+  } catch { el("message").value = "Confira nome único, conteúdo e pasta (4 níveis de 40 caracteres). Até 40 documentos."; }
 };
 el("left").oninput = el("right").oninput = () => { el("diff").textContent = ""; };
 el("search").oninput = renderIndex;

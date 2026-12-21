@@ -32,11 +32,22 @@ export function searchPredicate(query) {
 }
 
 export function board(rows, query, filter, favorites, only) {
-  const matches = searchPredicate(query);
+  const terms = fold(query).split(/\s+/u).filter(Boolean).map(token => {
+    const exclude = token.startsWith("-") && token.length > 1;
+    const word = exclude ? token.slice(1) : token;
+    const parts = /^(id|titulo|projeto|estado):(.+)$/u.exec(word);
+    return {exclude, field:parts?.[1], value:parts?.[2] ?? word};
+  });
   const groups = Object.fromEntries(Object.keys(states).map(key => [key, []]));
   for (const item of rows) {
     if (filter && item.state !== filter || only && !favorites.has(item.id)) continue;
-    if (matches([item.title, item.id, item.project || ""]))
+    const fields = {titulo:fold(item.title), id:fold(item.id), projeto:fold(item.project || ""),
+      estado:fold(states[item.state] || "")};
+    if (terms.every(({exclude,field,value}) => {
+      const hit = field ? fields[field].includes(value) :
+        [fields.titulo,fields.id,fields.projeto].some(text => text.includes(value));
+      return hit !== exclude;
+    }))
       groups[item.state].push(item);
   }
   return groups;
@@ -68,7 +79,7 @@ export const dueLabels = {
   em_dia: "Em dia", sem_data: "Sem vencimento", indefinido: "Sem classificação"
 };
 
-export function pageOf(groups, reference, warning, filter, requested) {
+export function pageOf(groups, reference, warning, filter, requested, mode = "state") {
   const counts = Object.fromEntries(Object.keys(dueLabels).map(k => [k, 0]));
   const selected = [];
   for (const items of Object.values(groups)) {
@@ -85,9 +96,25 @@ export function pageOf(groups, reference, warning, filter, requested) {
   }
   const pages = Math.max(1, Math.ceil(selected.length / 50));
   const page = Math.min(Math.max(1,requested),pages);
-  const visible = Object.fromEntries(Object.keys(states).map(k => [k,[]]));
-  for (const row of selected.slice((page-1)*50,page*50)) visible[row.item.state].push(row);
-  return {visible,counts,page,pages,total:selected.length};
+  const byState = mode === "state";
+  const key = ({item}) => byState ? item.state : mode === "due" ? item.due || "" : item.project || "";
+  if (!byState) {
+    const compare = new Intl.Collator("pt-BR").compare;
+    selected.sort((a,b) => {
+      const x = key(a), y = key(b);
+      if (x === y) return 0;
+      if (!x || !y) return x ? -1 : 1;
+      return compare(x,y) || (x < y ? -1 : 1);
+    });
+  }
+  const buckets = new Map(byState ? Object.keys(states).map(k => [k,[]]) : []);
+  for (const row of selected.slice((page-1)*50,page*50)) {
+    const group = key(row);
+    if (!buckets.has(group)) buckets.set(group,[]);
+    buckets.get(group).push(row);
+  }
+  return {visible:Object.fromEntries(buckets), buckets, counts, page, pages, total:selected.length,
+    matches:selected.map(row => row.item)};
 }
 
 function exactFields(value, keys) {
