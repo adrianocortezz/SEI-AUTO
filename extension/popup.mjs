@@ -1,4 +1,4 @@
-import {Documents, Tasks, snapshot, snapshotLimit} from "./session.mjs";
+import {Documents, Tasks, snapshot, snapshotLimit, restore} from "./session.mjs";
 let documents = new Documents();
 import {readBoard, normalize, board, states, deadline, differences, dueLabels, pageOf} from "./core.mjs";
 const el = id => document.getElementById(id);
@@ -201,30 +201,34 @@ el("forget").onclick = () => {
 el("load").onclick = async () => {
   const file = el("file").files[0];
   const profile = el("profile").value;
+  const workspace = profile === "workspace-v1";
   el("load").disabled = true;
   try {
-    if (!file || file.size > 1048576) throw Error();
+    if (!file || file.size > (workspace ? snapshotLimit : 1048576)) throw Error();
     const text = new TextDecoder("utf-8",{fatal:true}).decode(await file.arrayBuffer());
-    const imported = readBoard(profile, JSON.parse(text));
+    const data = JSON.parse(text);
+    if (!workspace && data?.schema === "sei-auto.workspace.v1") throw Error("PROFILE");
+    const imported = workspace ? restore(data) : readBoard(profile,data);
     rows = imported.rows;
     el("group").value = "state";
     el("sort").value = "due";
     el("compact").checked = false;
     stars.clear();
+    for (const id of imported.stars || []) stars.add(id);
     views.clear();
     refreshViews();
     page = 1;
     el("urgency").value = "";
     el("reference").value = imported.reference;
     el("warning").value = imported.warning;
-    resetIndex();
+    resetIndex(imported.documents);
     el("pending").checked = false;
     el("query").value = el("filter").value = "";
     el("only").checked = false;
     render();
     el("notice").textContent = rows.length + " registros importados";
   } catch {
-    el("notice").textContent = "Importação recusada. Confira perfil, JSON e limite de 1 MiB. Quadro anterior mantido.";
+    el("notice").textContent = "Importação recusada. Confira perfil, JSON e limite do arquivo. Quadro anterior mantido.";
   } finally { el("load").disabled = false; }
 };
 el("ref").oninput = el("due").oninput = () => {
@@ -335,8 +339,9 @@ function renderIndex() {
   }
 }
 
-function resetIndex() {
-  documents = new Documents();
+function resetIndex(index = new Documents()) {
+  documents = index;
+  el("folders").value = "";
   for (const id of ["path","name","text","search","left","right","message"]) el(id).value = "";
   el("diff").textContent = "";
   renderIndex();

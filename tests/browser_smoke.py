@@ -121,6 +121,24 @@ def exercise(page):
     assert page.locator("#index .entry").count() == 0
     assert not page.input_value("#left") and not page.inner_text("#diff")
     assert page.locator("#board summary").inner_text().endswith("0")
+    page.select_option("#profile", "workspace-v1")
+    page.set_input_files("#file", dict(name="copy.json", mimeType="application/json", buffer=backup))
+    page.click("#load")
+    expect(page.locator("article span")).to_have_text("Z · <img> atualizado")
+    assert page.input_value("article input") == "Teste"
+    assert page.locator("#index .entry").count() == 2
+    assert not page.locator("img").count()
+    workspace["documents"][-1]["path"] = "bad//path"
+    page.set_input_files("#file", dict(name="broken.json", mimeType="application/json",
+                                     buffer=json.dumps(workspace).encode()))
+    page.click("#load")
+    expect(page.locator("#notice")).to_contain_text("Importação recusada")
+    assert page.locator("#index .entry").count() == 2
+    assert page.locator("#board summary").inner_text().endswith("1")
+    page.select_option("#profile", "fixture-v5")
+    page.set_input_files("#file", "examples/v5.json")
+    page.click("#load")
+    page.get_by_text("X · Minuta sintética").wait_for()
     page.fill("#reference", "2024-02-28")
     page.fill(".due input", "2024-02-29")
     assert page.inner_text(".due output") == "Aguardando confirmação"

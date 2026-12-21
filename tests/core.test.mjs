@@ -227,3 +227,27 @@ test("L13 explicit allowlist for workspace export", () => {
     project:"",due:"",tasks:[{title:"Check",done:false}]});
   assert.throws(() => snapshot([],new Set(),new Documents(),"",366));
 });
+import {restore} from "../extension/session.mjs";
+test("L14 workspace round trip and nested validation", () => {
+  const docs = new Documents();
+  docs.add("A","  a\nb  ","X/Y");
+  const tasks = new Tasks();
+  tasks.add("Review");
+  tasks.items[0].done = true;
+  const rows = [{id:"A",title:"Demo",project:"P",state:"active",due:"2024-02-29",tasks}];
+  const data = snapshot(rows,new Set(["A"]),docs,"2024-02-28",0);
+  const copy = restore(JSON.parse(JSON.stringify(data)));
+  assert.deepEqual(snapshot(copy.rows,copy.stars,copy.documents,copy.reference,copy.warning),data);
+  for (const breakData of [
+    x => x.rows.push(x.rows[0]), x => x.documents.push(x.documents[0]),
+    x => x.rows[0].state = "constructor", x => x.rows[0].due = "2023-02-29",
+    x => x.rows[0].tasks[0].done = 1, x => x.rows[0].favorite = "no",
+    x => x.rows[0].tasks = Array(21).fill(x.rows[0].tasks[0]),
+    x => x.documents[0].extra = true, x => x.schema = "v2",
+    x => x.warning = 400, x => x.reference = null, x => x.rows[0].project = "x".repeat(65)
+  ]) {
+    const candidate = JSON.parse(JSON.stringify(data));
+    breakData(candidate);
+    assert.throws(() => restore(candidate));
+  }
+});

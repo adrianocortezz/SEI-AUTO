@@ -38,3 +38,5 @@ L10 · 1.6.0 · Relative deadline queries · Node 17, Python 44, Chromium HTTP e
 L11 · 1.7.0 · Editable tasks preserving completion · Node 18, Python 44, Chromium HTTP e piloto simulado OK. MIT, AI-assisted.
 L12 · 1.8.0 · Editable indexed document text · Node 19, Python 44, Chromium HTTP e piloto simulado OK. MIT, AI-assisted.
 L13 · 1.9.0 · Explicit synthetic workspace export · Node 20, Python 44, Chromium HTTP e piloto simulado OK. MIT, AI-assisted.
+L14 compatibilidade: JSON produzido pelo módulo extraído do ZIP 1.9 e restaurado no 2.0 preservou o conteúdo. Python 3.13 também passou nos 44 testes.
+L14 · 2.0.0 · Validate and restore synthetic workspaces · Node 21, Python 44, Chromium HTTP e piloto simulado OK. MIT, AI-assisted.

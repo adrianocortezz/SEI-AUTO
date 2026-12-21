@@ -32,7 +32,7 @@ Use somente dados sintéticos. Descompacte a distribuição e abra o terminal ne
 
 Use synthetic data only. Unzip the distribution and open a terminal there with a Python 3.10+ virtual environment activated. Run the commands below. Extract extension.zip separately and choose **Load unpacked** in chrome://extensions developer mode where permitted. Select the matching fixture profile and import the JSON example. Search by title, ID or project, toggle stars, compare text by line or check deadlines against an explicit reference date. Import resets the board. Closing the popup clears all state. These are synthetic profiles without live SEI access.
 
-    python -m pip install --no-index --no-deps sei_auto-1.9.0-py3-none-any.whl
+    python -m pip install --no-index --no-deps sei_auto-2.0.0-py3-none-any.whl
     sei-auto examples/prazos.csv --hoje 2026-12-01
     sei-auto-export n8n
     sei-auto-export gemini
@@ -102,3 +102,8 @@ Independent AI-assisted MIT implementation. Use synthetic data only. Combine fie
 Em **Arquivos JSON locais**, baixe uma cópia explícita de todos os dados sintéticos confirmados, mesmo os ocultos pelos filtros. O arquivo fica em texto aberto. Exclui visões, preferências, comparador e rascunhos. A restauração é destinada à 2.0. Use a ordenação e o modo compacto (1.5), consulte `prazo:<7d` com referência (1.6), renomeie demandas (1.7) e edite textos no índice (1.8).
 
 Use **Arquivos JSON locais** to download an unencrypted copy of committed synthetic data across all pages in 1.9. Views, preferences, comparison buffers and drafts are excluded. Restore targets 2.0. Earlier steps add sorting and compact mode, relative deadline searches, task renaming and indexed text editing.
+
+## 2.0.0 · Restauração local / Local restore
+Na extensão, abra **Arquivos JSON locais**, selecione **workspace-v1**, escolha a cópia JSON da 1.9 ou 2.0 e clique em **Importar**. A sessão atual será substituída. Salve uma cópia antes se desejar mantê-la. Limites de 24 MiB, 1000 registros, 20 demandas por registro e 40 documentos de até 8192 unidades UTF-16. O arquivo contém texto aberto. Use somente dados sintéticos. As permissões continuam iguais e não há sincronização automática.
+
+In **Arquivos JSON locais**, select **workspace-v1**, choose a 1.9 or 2.0 JSON backup and click **Importar**. Save the current session first if needed. Import replaces it after validation. Limits are 24 MiB, 1000 rows, 20 tasks per row and 40 documents of up to 8192 UTF-16 units each. Synthetic plaintext only. No automatic synchronization or additional permissions.

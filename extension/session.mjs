@@ -1,4 +1,4 @@
-import {searchPredicate,deadline} from "./core.mjs";
+import {searchPredicate,deadline,exactFields,normalize,states} from "./core.mjs";
 // Independent session-only collections. MIT, AI-assisted.
 function bounded(value, limit) {
   if (typeof value !== "string" || value.length > limit || !value.trim()) throw Error("INVALID");
@@ -92,4 +92,40 @@ export function snapshot(rows,stars,documents,reference,warning) {
     })),
     documents:documents.search("").map(([name,text]) => ({name,text,path:documents.folder(name)}))
   };
+}
+
+// Build a detached candidate. Nothing in the active workspace is mutated.
+export function restore(data) {
+  if (!exactFields(data,["schema","reference","warning","rows","documents"]) ||
+      data.schema !== "sei-auto.workspace.v1" || typeof data.reference !== "string" ||
+      !Array.isArray(data.documents) || data.documents.length > 40) throw Error("WORKSPACE");
+  const {reference,warning} = data;
+  deadline(reference || "2000-01-01",reference || "2000-01-01",warning);
+  const rows = normalize("fixture-v5",data);
+  const stars = new Set();
+  rows.forEach((row,i) => {
+    const source = data.rows[i];
+    if (!exactFields(source,["id","title","state","project","due","favorite","tasks"]) ||
+        !Object.hasOwn(states,source.state) || typeof source.favorite !== "boolean" ||
+        typeof source.project !== "string" || source.project.length > 64 ||
+        !Array.isArray(source.tasks) || source.tasks.length > 20) throw Error("ROW");
+    row.project = source.project;
+    if (source.due !== "") {
+      deadline(source.due,source.due);
+      row.due = source.due;
+    }
+    if (source.favorite) stars.add(row.id);
+    row.tasks = new Tasks();
+    for (const task of source.tasks) {
+      if (!exactFields(task,["title","done"]) || typeof task.done !== "boolean") throw Error("TASK");
+      row.tasks.add(task.title);
+      row.tasks.items.at(-1).done = task.done;
+    }
+  });
+  const documents = new Documents();
+  for (const doc of data.documents) {
+    if (!exactFields(doc,["name","text","path"])) throw Error("DOCUMENT");
+    documents.add(doc.name,doc.text,doc.path);
+  }
+  return {rows,stars,documents,reference,warning};
 }
