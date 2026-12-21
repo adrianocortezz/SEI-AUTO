@@ -102,6 +102,13 @@ def exercise(page):
     page.click("#index button:text-is('Revisão')")
     page.click("#compare")
     assert "− Um  + Dois" in page.inner_text("#diff")
+    with page.expect_download() as download:
+        page.click("#backup")
+    backup = download.value.path().read_bytes()
+    workspace = json.loads(backup)
+    assert workspace["schema"] == "sei-auto.workspace.v1"
+    assert workspace["documents"][0]["path"] == "Atas/Anual"
+    assert workspace["rows"][0]["tasks"] == [{"title": "Conferir", "done": False}]
     page.set_input_files("#file", "examples/v4.json")
     page.click("#load")
     page.get_by_text("Importação recusada", exact=False).wait_for()
@@ -144,7 +151,6 @@ def exercise(page):
     assert page.input_value(".due input") == "2024-02-29"
     page.get_by_role("button", name="Remover prazo X", exact=True).click()
     assert page.inner_text(".due output") == "Sem vencimento"
-    import json
     data = {"rows": [dict(id=str(i),title="Exemplo",state="active") for i in range(1000)]}
     page.set_input_files("#file", dict(name="max.json", mimeType="application/json",
                                       buffer=json.dumps(data).encode()))

@@ -37,3 +37,4 @@ L7–9 · 1.5.0 · Grid sorting, density and fresh batch selection · Node 16, P
 L10 · 1.6.0 · Relative deadline queries · Node 17, Python 44, Chromium HTTP e piloto simulado OK. MIT, AI-assisted.
 L11 · 1.7.0 · Editable tasks preserving completion · Node 18, Python 44, Chromium HTTP e piloto simulado OK. MIT, AI-assisted.
 L12 · 1.8.0 · Editable indexed document text · Node 19, Python 44, Chromium HTTP e piloto simulado OK. MIT, AI-assisted.
+L13 · 1.9.0 · Explicit synthetic workspace export · Node 20, Python 44, Chromium HTTP e piloto simulado OK. MIT, AI-assisted.

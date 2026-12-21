@@ -218,3 +218,12 @@ test("L12 edits retain folder and content on validation failure", () => {
   docs.revise("A","new");
   assert.deepEqual(docs.search("new","a"),[["A","new"]]);
 });
+import {snapshot} from "../extension/session.mjs";
+test("L13 explicit allowlist for workspace export", () => {
+  const row = {id:"a",state:"active",title:"Demo",extra:"omit",tasks:new Tasks()};
+  row.tasks.add("Check");
+  const data = snapshot([row],new Set(["a"]),new Documents(),"",7);
+  assert.deepEqual(data.rows[0],{id:"a",state:"active",title:"Demo",favorite:true,
+    project:"",due:"",tasks:[{title:"Check",done:false}]});
+  assert.throws(() => snapshot([],new Set(),new Documents(),"",366));
+});

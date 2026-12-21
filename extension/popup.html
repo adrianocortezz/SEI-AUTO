@@ -6,12 +6,14 @@
 <body><main>
 <h1>SEI-AUTO</h1>
 <label>Tema <select id="theme"><option value="auto">Automático</option><option value="light">Claro</option><option value="dark">Escuro</option></select></label>
-<p>Somente dados sintéticos · Tudo é descartado ao fechar.</p>
-<details><summary>Importar JSON local</summary>
+<p>Somente dados sintéticos · A sessão é descartada ao fechar.</p>
+<details><summary>Arquivos JSON locais</summary>
 <select id="profile" aria-label="Perfil"><option>fixture-v4</option><option>fixture-v5</option><option>prazos-v1</option></select>
 <p>Para arquivos da CLI com --quadro, escolha prazos-v1. A importação substitui o quadro e limpa os documentos.</p>
 <input type="file" id="file" accept=".json" aria-label="Arquivo sintético">
-<button id="load">Importar</button></details>
+<button id="load">Importar</button>
+<p>A cópia inclui todo o quadro e os documentos em texto aberto, sem visões ou rascunhos.</p>
+<button id="backup">Baixar cópia JSON</button></details>
 <p id="notice" role="status"></p>
 <input id="query" maxlength="128" aria-label="Busca" placeholder="Título, ID ou projeto">
 <select id="filter" aria-label="Estado"><option value="">Todos</option></select>

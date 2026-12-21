@@ -1,4 +1,4 @@
-import {Documents, Tasks} from "./session.mjs";
+import {Documents, Tasks, snapshot, snapshotLimit} from "./session.mjs";
 let documents = new Documents();
 import {readBoard, normalize, board, states, deadline, differences, dueLabels, pageOf} from "./core.mjs";
 const el = id => document.getElementById(id);
@@ -358,3 +358,20 @@ el("save").onclick = () => {
 el("left").oninput = el("right").oninput = () => { el("diff").textContent = ""; };
 el("search").oninput = renderIndex;
 render();
+
+el("backup").onclick = () => {
+  try {
+    if (!el("reference").validity.valid) throw Error("DATE");
+    const data = snapshot(rows,stars,documents,el("reference").value,el("warning").valueAsNumber);
+    const file = new Blob([JSON.stringify(data)],{type:"application/json"});
+    if (file.size > snapshotLimit) throw Error("LIMIT");
+    const link = document.createElement("a");
+    link.download = "sei-auto-workspace.json";
+    link.href = URL.createObjectURL(file);
+    try { link.click(); }
+    finally { setTimeout(() => URL.revokeObjectURL(link.href),30000); }
+    el("notice").textContent = "Download solicitado. Confira o arquivo antes de fechar.";
+  } catch {
+    el("notice").textContent = "Cópia indisponível. Confira referência, alerta e limite de 24 MiB.";
+  }
+};

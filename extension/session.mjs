@@ -1,4 +1,4 @@
-import {searchPredicate} from "./core.mjs";
+import {searchPredicate,deadline} from "./core.mjs";
 // Independent session-only collections. MIT, AI-assisted.
 function bounded(value, limit) {
   if (typeof value !== "string" || value.length > limit || !value.trim()) throw Error("INVALID");
@@ -78,4 +78,18 @@ export class Tasks {
   get pending() { return this.#items.filter(item => !item.done).length; }
   get items() { return this.#items.slice(); }
   remove(task) { this.#items = this.#items.filter(item => item !== task); }
+}
+
+// Explicit, synthetic-only export. Never serialize the DOM or browser metadata.
+export const snapshotLimit = 24 * 1024 * 1024;
+export function snapshot(rows,stars,documents,reference,warning) {
+  deadline(reference || "2000-01-01",reference || "2000-01-01",warning);
+  return {
+    schema:"sei-auto.workspace.v1",reference,warning,
+    rows:rows.map(({id,title,state,project,due,tasks}) => ({
+      id,title,state,project:project || "",due:due || "",favorite:stars.has(id),
+      tasks:(tasks?.items || []).map(({title,done}) => ({title,done}))
+    })),
+    documents:documents.search("").map(([name,text]) => ({name,text,path:documents.folder(name)}))
+  };
 }
