@@ -6,7 +6,7 @@ from playwright.sync_api import sync_playwright
 
 origin = "https://sei.sistemas.ro.gov.br"
 valid = origin + "/sei/controlador.php?acao=procedimento_controlar"
-with ZipFile(Path(__file__).resolve().parents[1] / "dist/SEI-AUTO-RO-1.2.1.zip") as z:
+with ZipFile(Path(__file__).resolve().parents[1] / "dist/SEI-AUTO-RO-1.2.2.zip") as z:
     files = {name: z.read(name) for name in z.namelist()}
 manifest = json.loads(files["manifest.json"])
 assert manifest["permissions"] == ["activeTab", "scripting"]

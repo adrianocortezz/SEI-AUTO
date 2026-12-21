@@ -11,7 +11,7 @@
 <input type="file" id="file" accept=".json" aria-label="Arquivo sintético">
 <button id="load">Importar</button></details>
 <p id="notice" role="status"></p>
-<input id="query" aria-label="Busca" placeholder="Título, ID ou projeto">
+<input id="query" maxlength="128" aria-label="Busca" placeholder="Título, ID ou projeto">
 <select id="filter" aria-label="Estado"><option value="">Todos</option></select>
 <label><input type="checkbox" id="only"> Favoritos</label>
 <label><input type="checkbox" id="pending"> Com demandas abertas</label>
@@ -21,6 +21,7 @@
 <select id="urgency" aria-label="Filtrar por prazo"><option value="">Todos os prazos</option></select>
 <output id="hint"></output></div>
 <div id="pager"><button id="previous">Anterior</button><output id="total"></output><button id="next">Próxima</button></div>
+<p>Busque por palavras em qualquer ordem, com ou sem acentos.</p>
 <div id="board"></div>
 <details><summary>Conferir prazo</summary>
 <label>Referência <input type="date" id="ref"></label>
@@ -30,7 +31,7 @@
 <input id="name" maxlength="80" placeholder="Nome único" aria-label="Nome do documento">
 <textarea id="text" maxlength="8192" placeholder="Texto sintético" aria-label="Conteúdo"></textarea>
 <button id="save">Indexar</button><output id="message"></output>
-<input id="search" placeholder="Nome ou conteúdo" aria-label="Buscar documento">
+<input id="search" maxlength="128" placeholder="Nome ou conteúdo" aria-label="Buscar documento">
 <div id="index"></div><p>Selecione original e revisão ou escreva nos campos.</p>
 <textarea id="left" maxlength="8192" aria-label="Original"></textarea>
 <textarea id="right" maxlength="8192" aria-label="Revisão"></textarea>

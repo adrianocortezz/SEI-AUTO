@@ -18,11 +18,25 @@ export function normalize(profile, data) {
   });
 }
 
+function fold(text) {
+  return text.normalize("NFD").replace(/[\u0300-\u036f]/gu, "").toLowerCase();
+}
+
+export function searchPredicate(query) {
+  const terms = [...new Set(fold(query).split(/\s+/u).filter(Boolean))];
+  return fields => {
+    if (!terms.length) return true;
+    const values = fields.map(fold);
+    return terms.every(term => values.some(value => value.includes(term)));
+  };
+}
+
 export function board(rows, query, filter, favorites, only) {
+  const matches = searchPredicate(query);
   const groups = Object.fromEntries(Object.keys(states).map(key => [key, []]));
   for (const item of rows) {
     if (filter && item.state !== filter || only && !favorites.has(item.id)) continue;
-    if ([item.title, item.id, item.project || ""].some(s => s.toLowerCase().includes(query.toLowerCase())))
+    if (matches([item.title, item.id, item.project || ""]))
       groups[item.state].push(item);
   }
   return groups;

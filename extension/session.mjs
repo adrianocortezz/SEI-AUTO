@@ -1,3 +1,4 @@
+import {searchPredicate} from "./core.mjs";
 // Independent session-only collections. MIT, AI-assisted.
 function bounded(value, limit) {
   if (typeof value !== "string" || value.length > limit || !value.trim()) throw Error("INVALID");
@@ -15,9 +16,7 @@ export class Documents {
   }
 
   search(query) {
-    const term = query.toLowerCase();
-    return Array.from(this.#texts).filter(([name, text]) =>
-      name.toLowerCase().includes(term) || text.toLowerCase().includes(term));
+    return Array.from(this.#texts).filter(searchPredicate(query));
   }
 
   remove(name) { this.#texts.delete(name); }

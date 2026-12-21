@@ -101,3 +101,27 @@ test("Q1 exact page boundaries and filtering", () => {
   assert.deepEqual(seen,active);
   assert.equal(pageOf({active},"",7,"vence_hoje",20).page,1);
 });
+
+test("F01.2 Portuguese search preserves IDs and combines with filters", () => {
+  const entries = Object.freeze([
+    Object.freeze({id:"A-1", state:"active", title:"Licitação", project:"Saúde"}),
+    Object.freeze({id:"A-2", state:"pending", title:"Licitação", project:"Educação"})
+  ]);
+  const find = (q, state="", only=false) => Object.values(board(entries,q,state,new Set(["A-1"]),only)).flat();
+  assert.deepEqual(find(" SAUDE  a-1 LICITACAO "), [entries[0]]);
+  assert.deepEqual(find("licitação", "", true), [entries[0]]);
+  assert.deepEqual(find("educacao", "active"), []);
+  assert.deepEqual(find("saude educacao"), []);
+  assert.deepEqual(find(".*"), []);
+  assert.equal(find("  ").length,2);
+});
+
+test("F05.2 search terms cannot leak across documents", () => {
+  const docs = new Documents();
+  docs.add("Revisão","Órgão responsável");
+  docs.add("Revisao","Versão [2]");
+  assert.deepEqual(docs.search("ORGAO revisao"), [["Revisão","Órgão responsável"]]);
+  assert.deepEqual(docs.search("revisão [2]"), [["Revisao","Versão [2]"]]);
+  assert.deepEqual(docs.search("orgao versao"), []);
+  assert.equal(docs.search("").length,2);
+});

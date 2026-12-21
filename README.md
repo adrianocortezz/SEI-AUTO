@@ -32,7 +32,7 @@ Use somente dados sintéticos. Descompacte a distribuição e abra o terminal ne
 
 Use synthetic data only. Unzip the distribution and open a terminal there with a Python 3.10+ virtual environment activated. Run the commands below. Extract extension.zip separately and choose **Load unpacked** in chrome://extensions developer mode where permitted. Select the matching fixture profile and import the JSON example. Search by title, ID or project, toggle stars, compare text by line or check deadlines against an explicit reference date. Import resets the board. Closing the popup clears all state. These are synthetic profiles without live SEI access.
 
-    python -m pip install --no-index --no-deps sei_auto-1.2.1-py3-none-any.whl
+    python -m pip install --no-index --no-deps sei_auto-1.2.2-py3-none-any.whl
     sei-auto examples/prazos.csv --hoje 2026-12-01
     sei-auto-export n8n
     sei-auto-export gemini
@@ -64,3 +64,8 @@ Escolha **Referência do quadro** e uma janela de alerta de 0 a 365 dias. Inform
 Set the board reference date and a 0–365 day warning window. Choose a due date on each record and click **Salvar prazo** before filtering or changing pages. Choose **Remover** to clear that record’s deadline. Records are grouped by state, sorted by due date and paginated in groups of 50. Counts reflect the other filters. Dated records remain unclassified until a valid reference is entered. Closing the session or importing a new board clears deadlines. Standalone checks still use seven days.
 
 A versão offline não exige permissões de navegador. O piloto RO é separado e experimental. The optional RO pilot is packaged separately and tested against synthetic pages only.
+
+### 1.2.2 · Busca / Search
+Use até 128 caracteres. Por exemplo, **saude licitacao** encontra o título “Licitação” no projeto “Saúde”. Os termos podem aparecer em qualquer ordem no mesmo registro ou documento. A busca preserva a grafia original.
+
+Search up to 128 UTF-16 units across title, project and ID or across document name and content. All words must occur in the same entry, in any order. Portuguese accents and case are ignored during matching.

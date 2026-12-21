@@ -43,11 +43,11 @@ with tempfile.TemporaryDirectory() as profile, sync_playwright() as pw:
     page.check("#pending")
     assert page.locator("article").count() == 1
     page.click("#documents summary")
-    for name, text in [("A", "Um"), ("B", "Dois")]:
+    for name, text in [("Ação", "Um"), ("B", "Dois")]:
         page.fill("#name", name)
         page.fill("#text", text)
         page.click("#save")
-    page.fill("#search", "um")
+    page.fill("#search", "um acao")
     assert page.locator("#index .entry").count() == 1
     page.click("#index button:text-is('Original')")
     page.fill("#search", "dois")
@@ -98,12 +98,12 @@ with tempfile.TemporaryDirectory() as profile, sync_playwright() as pw:
     page.get_by_text("1000 registros importados").wait_for()
     assert page.input_value("#reference") == ""
     assert page.locator("article").count() == 50
-    page.locator("article input").first.fill("Projeto teste")
+    page.locator("article input").first.fill("Projeto Saúde")
     page.click("#next")
     assert page.locator("article span").first.inner_text() == "50 · Exemplo"
-    page.fill("#query", "Projeto teste")
+    page.fill("#query", "saude exemplo")
     assert page.locator("article").count() == 1
-    assert page.input_value("article input") == "Projeto teste"
+    assert page.input_value("article input") == "Projeto Saúde"
     page.fill("#query", "")
     page.fill("#reference", "2024-12-31")
     page.locator(".due input").first.fill("2025-01-01")
