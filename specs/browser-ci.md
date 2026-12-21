@@ -8,3 +8,11 @@ ADR. Usar Chromium de teste em ambiente próprio de CI. Nenhuma mudança de pol�
 CI4. O runner ubuntu-latest migrou para 26.04 e o Playwright 1.58.0 recusou instalar Chromium (execução 50798224182). Fixar apenas o job browser em Ubuntu 24.04, mantendo a matriz Python em latest.
 
 CI5. Na execução 50798387600, a CSP do MV3 bloqueou wait_for_function. Aguardar o botão habilitado e o texto de confirmação via asserções do Playwright. Preservar a CSP padrão.
+
+## CI6 · Ação do piloto por teclado · MIT · assistência de IA Codex
+Objetivo. Em Linux descartável do GitHub Actions com Xvfb, validar activeTab e scripting sem simular chrome.*. Usar o ZIP do piloto com um atalho opcional Alt+Shift+S para _execute_action. Manifesto offline inalterado. A ação só abre o popup, a leitura continua dependendo do botão explícito.
+- A aba sintética de controle não deve ser legível antes da ação.
+- Após o atalho, acionar o botão do popup e verificar a indicação de duas tabelas, sem conteúdo dos registros.
+- A navegação para outra origem deve retirar o acesso. Controle negativo em tela sintética de senha.
+- Usar rotas interceptadas, sem solicitações externas do teste, credenciais, coleta de conteúdo ou alteração de política. O teste exercita o comando do Chromium, não um clique físico na barra.
+Fontes técnicas para o comportamento: APIs Chromium commands, activeTab e extension.getViews. Ferramentas de teste Playwright, Xvfb e xdotool sem redistribuição. Referências locais em pilot/ro.mjs e tests/browser_smoke.py.
