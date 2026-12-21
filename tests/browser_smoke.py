@@ -10,7 +10,7 @@ import tempfile
 from threading import Thread
 from zipfile import ZipFile
 
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import expect, sync_playwright
 
 
 def exercise(page):
@@ -20,7 +20,8 @@ def exercise(page):
         page.select_option("#profile", f"fixture-v{n}")
         page.set_input_files("#file", f"examples/v{n}.json")
         page.click("#load")
-        page.wait_for_function("document.querySelector('#notice').textContent.startsWith('1 ') && !document.querySelector('#load').disabled")
+        expect(page.locator("#load")).to_be_enabled()
+        expect(page.locator("#notice")).to_have_text("1 registros importados")
     page.fill("article input", "ABC")
     page.click("article button")
     page.check("#only")

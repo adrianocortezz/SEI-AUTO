@@ -6,3 +6,5 @@ CI3. Manter a validação local via loopback explicitamente distinta da instala�
 ADR. Usar Chromium de teste em ambiente próprio de CI. Nenhuma mudança de política ou permissões na VM gerenciada. Falha de CI precisa ser visível.
 
 CI4. O runner ubuntu-latest migrou para 26.04 e o Playwright 1.58.0 recusou instalar Chromium (execução 50798224182). Fixar apenas o job browser em Ubuntu 24.04, mantendo a matriz Python em latest.
+
+CI5. Na execução 50798387600, a CSP do MV3 bloqueou wait_for_function. Aguardar o botão habilitado e o texto de confirmação via asserções do Playwright. Preservar a CSP padrão.
