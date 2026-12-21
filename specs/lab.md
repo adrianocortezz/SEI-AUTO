@@ -24,3 +24,12 @@ L1–L6 implementados no escopo sintético. Passaram 44 testes Python por execu�
 - L8 Densidade compacta opcional. Guardar ordenação e densidade nas visões temporárias. Restaurar padrões ao importar. Chromium cobre restauração e 1000 registros.
 - L9 Recalcular resultados ao abrir prévia em lote após edição direta do projeto. Chromium deve excluir da prévia qualquer item que deixou de satisfazer o filtro.
 Decisão: sem armazenamento, novas permissões ou rede. Implementação independente MIT com assistência de IA.
+
+## Caminho até 2.0 · MIT · assistência de IA
+Escopo sintético da grade, demandas e documentos. Fonte comportamental S2 do inventário, sem reutilização. Decisão ADR: arquivo explícito em vez de armazenamento automático. Sem novos privilégios. Formato próprio, sem interoperabilidade presumida com o Lab.
+- L10 1.6 Busca prazo:<7d relativa à referência explícita, hoje incluso, vencidos excluídos. Node verifica fronteiras e Chromium filtra.
+- L11 1.7 Renomear demanda preservando conclusão. Chromium verifica alteração e cancelamento.
+- L12 1.8 Revisar texto indexado em diálogo, mantendo pasta e nome. Node e Chromium verificam rejeição de vazio e busca atualizada.
+- L13 1.9 Exportar JSON sintético explícito com quadro inteiro, estrelas, prazos, projetos, demandas e índice, sem visões, rascunhos ou preferências. Node valida formato e Chromium verifica download.
+- L14 2.0 Restaurar arquivo de até 24 MiB, validando formato fechado, limites, datas e duplicidade antes de substituir a sessão. Node testa entradas inválidas. Chromium testa ida e volta e preservação após falha.
+Plano por versão: implementar, testar regressão, registrar commit, empacotar. Verificar CI da integração. Canais institucionais e credenciais fora do escopo.
