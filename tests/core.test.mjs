@@ -210,3 +210,11 @@ test("L11 reject blank and stale task edits", () => {
   tasks.remove(task);
   assert.throws(() => tasks.rename(task,"B"));
 });
+test("L12 edits retain folder and content on validation failure", () => {
+  const docs = new Documents();
+  docs.add("A","old","a/b");
+  assert.throws(() => docs.revise("A"," "));
+  assert.equal(docs.search("old").length,1);
+  docs.revise("A","new");
+  assert.deepEqual(docs.search("new","a"),[["A","new"]]);
+});

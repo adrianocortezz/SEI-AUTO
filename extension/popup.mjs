@@ -47,21 +47,23 @@ function dueEditor(item,status) {
   return line;
 }
 
-function edit(label, preview, value, max, save) {
+function edit(label, preview, value, max, save, multiline = false) {
   if (el("load").disabled) return;
   const dialog = el("editor");
-  const input = el("change");
+  el("change").hidden = multiline;
+  el("revision").hidden = !multiline;
+  const input = el(multiline ? "revision" : "change");
   el("caption").textContent = label;
   el("preview").textContent = preview;
   el("error").value = "";
   input.maxLength = max;
   input.value = value;
   el("apply").onclick = () => {
-    try { save(input.value.trim()); }
+    try { save(multiline ? input.value : input.value.trim()); }
     catch { el("error").value = "Confira o valor e os limites indicados."; return; }
     dialog.close();
   };
-  dialog.onclose = () => { el("apply").onclick = null; };
+  dialog.onclose = () => { input.value = ""; el("apply").onclick = null; };
   el("cancel").onclick = () => dialog.close();
   dialog.showModal();
   input.select();
@@ -318,7 +320,12 @@ function renderIndex() {
       el(id).value = text;
       el("diff").textContent = "";
     }
-    line.append(title, move, button("Original", () => load("left")),
+    const revise = button("Editar", () => edit("Revisar texto · até 8192 caracteres",name,text,8192,value => {
+      documents.revise(name,value);
+      el("message").value = "Índice atualizado. Cópias no comparador permanecem.";
+      renderIndex();
+    },true));
+    line.append(title, move, revise, button("Original", () => load("left")),
       button("Revisão", () => load("right")), button("Remover", () => {
         documents.remove(name);
         el("message").value = "Removido do índice. Cópias no comparador permanecem.";

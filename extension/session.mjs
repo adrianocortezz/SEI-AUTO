@@ -19,6 +19,12 @@ export class Documents {
 
   folder(name) { return this.#paths.get(name); }
 
+  revise(name,text) {
+    if (!this.#texts.has(name)) throw Error("MISSING");
+    bounded(text,8192);
+    this.#texts.set(name,text);
+  }
+
   move(name, path) {
     if (!this.#texts.has(name)) throw Error("MISSING");
     this.#paths.set(name, Documents.path(path));

@@ -91,6 +91,13 @@ def exercise(page):
     page.fill("#search", "um acao")
     assert page.locator("#index .entry").count() == 1
     page.click("#index button:text-is('Original')")
+    page.click("#index button:text-is('Editar')")
+    page.fill("#revision", "  Novo\ntexto  ")
+    page.click("#apply")
+    assert not page.locator("#index .entry").count()
+    page.fill("#search", "novo atas")
+    page.click("#index button:text-is('Revisão')")
+    assert page.input_value("#right") == "  Novo\ntexto  "
     page.fill("#search", "dois")
     page.click("#index button:text-is('Revisão')")
     page.click("#compare")
