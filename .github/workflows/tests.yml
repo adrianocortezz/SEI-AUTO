@@ -79,3 +79,9 @@ jobs:
         run: python tests/browser_smoke.py --mv3
       - name: Check RO selectors against intercepted synthetic pages
         run: python pilot/test_ro.py
+      - name: Install isolated display test utilities
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends xvfb xauth xdotool
+      - name: Check real activeTab grant and revocation on synthetic pages
+        run: xvfb-run -a python pilot/test_action.py

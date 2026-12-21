@@ -7,6 +7,7 @@ root = Path(__file__).resolve().parents[1]
 base = root / "extension"
 manifest = json.loads((base / "manifest.json").read_text())
 manifest.update(name="SEI-AUTO · Piloto RO", permissions=["activeTab", "scripting"])
+manifest["commands"] = {"_execute_action": {"suggested_key": {"default": "Alt+Shift+S"}}}
 html = (base / "popup.html").read_text(encoding="utf-8")
 html = html.replace("</head>", '<script type="module" src="ro.mjs"></script></head>')
 html = html.replace("<h1>SEI-AUTO</h1>", """<h1>SEI-AUTO · Piloto RO</h1>
