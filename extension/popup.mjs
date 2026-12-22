@@ -629,7 +629,25 @@ function renderAgenda() {
   }
   const total = [...dates.values()].reduce((a,b) => a+b,0);
   el("calendarInfo").value = total + (total === 1 ? " vencimento" : " vencimentos") + " · " + dates.size + (dates.size === 1 ? " dia com prazo" : " dias com prazo");
-  grid.textContent = [...dates].map(([date,n]) => date + " · " + n).join(" | ");
+  for (const label of ["Dom","Seg","Ter","Qua","Qui","Sex","Sáb"]) {
+    const title = document.createElement("span");
+    title.textContent = label;
+    grid.append(title);
+  }
+  const first = Date.parse(select.value + "-01");
+  const offset = new Date(first).getUTCDay();
+  for (let i=0;i<31;i++) {
+    const date = new Date(first+i*86400000).toISOString();
+    if (!date.startsWith(select.value + "-")) break;
+    const iso = date.slice(0,10);
+    const count = dates.get(iso);
+    const cell = button(String(i+1) + (count ? "\n" + count : ""),() => applyQuery("data:" + iso));
+    cell.disabled = !count;
+    cell.setAttribute("aria-label",iso + " · " + (count || 0) + " vencimentos");
+    cell.setAttribute("aria-pressed",String(el("query").value === "data:" + iso));
+    if (!i) cell.style.gridColumnStart = String(offset+1);
+    grid.append(cell);
+  }
 }
 el("agenda").ontoggle = renderAgenda;
 el("month").onchange = renderAgenda;

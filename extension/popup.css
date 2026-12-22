@@ -61,3 +61,9 @@ h2 {overflow-wrap:anywhere}
   #paper {display:block;font:12pt/1.5 serif}
 }
 #affected {max-height:170px;overflow:auto}
+#days {display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center;margin-top:12px}
+#days button {white-space:pre-line;margin:0;padding:3px;font-variant-numeric:tabular-nums}
+#days button:disabled {background:transparent;color:inherit;border:0;cursor:default;opacity:.7}
+#days [aria-pressed=true] {background:#00725f;outline:2px solid currentColor}
+#calendarInfo {margin:6px 0}
+#monthControls {display:flex;gap:6px;flex-wrap:wrap}

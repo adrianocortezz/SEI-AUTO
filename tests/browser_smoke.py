@@ -270,6 +270,11 @@ def exercise(page):
     expect(page.locator("#calendarInfo")).to_contain_text("1 vencimento")
     page.click("#later")
     expect(page.locator("#calendarInfo")).to_contain_text("3 vencimentos")
+    page.locator("#days button:enabled").first.click()
+    expect(page.locator("article")).to_have_count(1)
+    page.click("#week")
+    expect(page.locator("article")).to_have_count(2)
+    page.click("#showAll")
     assert page.input_value("#reference") == "2026-12-01"
     assert page.locator(".due output").all_inner_texts() == ["Atrasado", "Vence hoje", "Próximo", "Em dia"]
     page.select_option("#urgency", "atrasado")
