@@ -13,6 +13,7 @@ html = html.replace("</head>", '<script type="module" src="ro.mjs"></script></he
 html = html.replace("<h1>SEI-AUTO</h1>", """<h1>SEI-AUTO · Piloto RO</h1>
 <p>Diagnóstico local da estrutura da aba ativa. Não importa processos.</p>
 <button id="ro-check">Verificar tabelas do SEI/RO</button>
+<button id="ro-count">Contar linhas visíveis do SEI/RO</button>
 <output id="ro-status" role="status"></output>""")
 output = root / "dist" / f"SEI-AUTO-RO-{manifest['version']}.zip"
 output.parent.mkdir(exist_ok=True)

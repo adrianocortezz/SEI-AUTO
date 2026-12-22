@@ -41,6 +41,7 @@ with sync_playwright() as pw:
           chrome.scripting = {executeScript:async()=>{window.calls++; return []}};
         }""", url)
         popup.click("#ro-check")
+        popup.click("#ro-count")
         assert popup.evaluate("window.calls") == 0
         assert "Controle de Processos" in popup.inner_text("#ro-status")
     page = context.new_page()
@@ -64,5 +65,29 @@ with sync_playwright() as pw:
     }""", [valid, result])
     popup.click("#ro-check")
     assert popup.inner_text("#ro-status").count("presente") == 2
+    count = "(" + function + ")(null,true)"
+    assert page.evaluate(count) is None
+    link = '<a href="#">0000.000001/2026-01</a>'
+    received = '<table id="tblProcessosRecebidos"><tr><th>Processos</th></tr>'
+    generated = '<table id="tblProcessosGerados"><thead><tr><th>Processos</th></tr></thead>'
+    page.set_content(received + f'<tr><td>{link}{link}</td></tr><tr hidden><td>PRIVATE</td></tr></table>'
+                     + generated + '<tr><td><a><span>00000.000002/2026-02</span></a></td></tr></table>')
+    totals = page.evaluate(count)
+    assert totals == dict(received=1, generated=1)
+    popup.evaluate("""result => {
+      chrome.scripting.executeScript = async opts => {
+        if (opts.args[0] !== null || opts.args[1] !== true) throw Error();
+        return [{frameId:0,result}];
+      };
+    }""", totals)
+    popup.click("#ro-count")
+    assert "recebidos 1 · gerados 1" in popup.inner_text("#ro-status")
+    for body, expected in [("", 0), ("PRIVATE", "unknown"), (link * 21, "limit"),
+                           (f"<span hidden>{link}</span>", "unknown")]:
+        row = f"<tr><td>{body}</td></tr>" if body else ""
+        page.set_content(received + row + "</table>")
+        assert page.evaluate(count) == dict(received=expected, generated=None)
+    page.set_content(received + "<tr><td>x</td></tr>" * 500 + "</table>")
+    assert page.evaluate(count)["received"] == "limit"
     browser.close()
     print("RO pilot passed with intercepted pages and simulated MV3 APIs")

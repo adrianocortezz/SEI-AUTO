@@ -676,6 +676,7 @@ if (location.hash === "#workspace") {
   document.body.classList.add("workspace");
   el("launch").hidden = true;
   if (el("ro-check")) el("ro-check").hidden = true;
+  if (el("ro-count")) el("ro-count").hidden = true;
   el("overview").open = el("agenda").open = true;
   document.title = "SEI-AUTO · Área de trabalho";
   el("notice").textContent = "Sessão independente. Importe a cópia v2 em Arquivos JSON locais.";
