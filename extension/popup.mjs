@@ -1,3 +1,4 @@
+import {compose} from "./core.mjs";
 import {Documents, Tasks, snapshot, snapshotLimit, restore} from "./session.mjs";
 let documents = new Documents();
 import {dashboard, readBoard, normalize, board, states, deadline, differences, dueLabels, pageOf} from "./core.mjs";
@@ -242,6 +243,7 @@ el("load").onclick = async () => {
     if (!workspace && data?.schema === "sei-auto.workspace.v1") throw Error("PROFILE");
     const imported = workspace ? restore(data) : readBoard(profile,data);
     rows = imported.rows;
+    populateSources();
     el("group").value = "state";
     el("sort").value = "due";
     el("compact").checked = false;
@@ -468,3 +470,21 @@ function kanban(container, buckets) {
     grid.append(lane);
   }
 }
+
+function populateSources() {
+  el("sourceRow").replaceChildren(...rows.map(row => new Option(row.id,row.id)));
+  el("insert").disabled = !rows.length;
+}
+populateSources();
+el("insert").onclick = () => {
+  const field = el("text");
+  const row = rows.find(item => item.id === el("sourceRow").value);
+  const fragment = compose(el("model").value,row);
+  if (field.value.length + fragment.length - (field.selectionEnd-field.selectionStart) > field.maxLength) {
+    el("message").value = "Sem espaço para o modelo. Limite de 8192 caracteres.";
+    return;
+  }
+  field.setRangeText(fragment,field.selectionStart,field.selectionEnd,"end");
+  field.focus();
+  el("message").value = "Modelo inserido. Revise antes de indexar.";
+};

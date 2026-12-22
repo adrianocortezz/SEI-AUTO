@@ -88,6 +88,9 @@ def exercise(page):
     assert page.is_checked("#compact")
     expect(page.locator("article")).to_have_count(1)
     page.click("#documents summary")
+    page.fill("#text", "Prefixo ")
+    page.click("#insert")
+    assert page.input_value("#text").startswith("Prefixo Z — <img> atualizado")
     for name, text in [("Ação", "Um"), ("B", "Dois")]:
         page.fill("#name", name)
         page.fill("#text", text)

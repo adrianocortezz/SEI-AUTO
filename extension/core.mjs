@@ -174,3 +174,15 @@ export function dashboard(rows, stars, reference, warning) {
   }
   return {counts,tasks,done:tasks-open};
 }
+
+export function compose(kind,row) {
+  if (!row) throw Error("ROW");
+  const header = row.id + " — " + row.title;
+  const project = row.project || "Sem projeto";
+  const due = row.due || "A definir";
+  if (kind === "summary") return [header,"Projeto: " + project,"Estado: " + states[row.state],"Prazo: " + due].join("\n");
+  if (kind === "review") return [header,"Revisão até " + due,
+    ...(row.tasks?.items || []).map(task => (task.done ? "[x] " : "[ ] ") + task.title)].join("\n");
+  if (kind === "note") return "Referência: " + header + "\nAssunto: " + project + "\nEncaminhamento: ";
+  throw Error("TEMPLATE");
+}

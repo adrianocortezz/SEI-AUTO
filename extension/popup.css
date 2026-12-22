@@ -53,3 +53,4 @@ h2 {overflow-wrap:anywhere}
 .lanes>div {padding:6px;border:1px dashed #738da1;border-radius:8px;min-height:85px}
 .lanes article {cursor:grab;display:grid;overflow-wrap:anywhere}
 .lanes article select {max-width:100%;cursor:pointer}
+#sourceRow {max-width:150px}

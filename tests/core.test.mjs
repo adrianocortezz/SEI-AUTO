@@ -270,3 +270,12 @@ test("D1–2 all pages, records vs tasks and inclusive deadline window", () => {
   assert.equal(empty.counts.atrasado,null);
   assert.equal(empty.counts.sem_data,0);
 });
+import {compose} from "../extension/core.mjs";
+test("E23 current state, literal content and completed tasks", () => {
+  const row = {title:"<b>",id:"Demo",state:"pending",tasks:new Tasks()};
+  row.tasks.add("A");
+  row.tasks.items[0].done = true;
+  assert.match(compose("summary",row),/<b>.*\n.*\nEstado: Pendente/);
+  assert.ok(compose("review",row).endsWith("[x] A"));
+  assert.throws(() => compose("constructor",row));
+});

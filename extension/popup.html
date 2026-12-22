@@ -53,6 +53,9 @@
 <label>Filtrar pasta e subpastas <select id="folders"><option value="">Todas</option></select></label>
 <input id="path" maxlength="120" placeholder="Pasta/subpasta (opcional)" aria-label="Pasta de destino">
 <input id="name" maxlength="80" placeholder="Nome único" aria-label="Nome do documento">
+<div><label>Registro <select id="sourceRow"></select></label>
+<select id="model" aria-label="Modelo"><option value="summary">Resumo</option><option value="review">Lista de revisão</option><option value="note">Encaminhamento</option></select>
+<button id="insert">Inserir no cursor</button></div>
 <textarea id="text" maxlength="8192" placeholder="Texto sintético" aria-label="Conteúdo"></textarea>
 <button id="save">Indexar</button><output id="message"></output>
 <input id="search" maxlength="128" placeholder="Nome ou conteúdo" aria-label="Buscar documento">

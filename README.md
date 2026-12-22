@@ -32,7 +32,7 @@ Use somente dados sintéticos. Descompacte a distribuição e abra o terminal ne
 
 Use synthetic data only. Unzip the distribution and open a terminal there with a Python 3.10+ virtual environment activated. Run the commands below. Extract extension.zip separately and choose **Load unpacked** in chrome://extensions developer mode where permitted. Select the matching fixture profile and import the JSON example. Search by title, ID or project, toggle stars, compare text by line or check deadlines against an explicit reference date. Import resets the board. Closing the popup clears all state. These are synthetic profiles without live SEI access.
 
-    python -m pip install --no-index --no-deps sei_auto-2.2.0-py3-none-any.whl
+    python -m pip install --no-index --no-deps sei_auto-2.3.0-py3-none-any.whl
     sei-auto examples/prazos.csv --hoje 2026-12-01
     sei-auto-export n8n
     sei-auto-export gemini
@@ -115,3 +115,6 @@ The overview covers all pages and states. Shortcuts replace filters while preser
 
 ### 2.2.0 · Local Kanban
 Escolha Kanban local em Agrupar por. Arraste cartões ou use o seletor de estado. / Drag cards or use the state selector. Changes affect the local session only.
+
+### 2.3.0 · Modelos de texto / Text templates
+Em Documentos, escolha o registro e insira o modelo na seleção ou no cursor. / Insert a summary, checklist or routing note into the draft at the cursor.
