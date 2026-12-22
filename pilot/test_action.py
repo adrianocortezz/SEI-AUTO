@@ -25,14 +25,15 @@ def wait_for(probe, label):
     raise AssertionError(label)
 
 
-def check_popup(observer):
+def check_popup(observer, selector="#ro-check"):
     subprocess.run(["xdotool", "key", "alt+shift+s"], check=True, timeout=5)
     popup = "chrome.extension.getViews({type:'popup'})[0]"
     wait_for(lambda: observer.evaluate(
-        f"Boolean({popup}?.document.querySelector('#ro-check')?.onclick)"
+        f"Boolean({popup}?.document.querySelector('{selector}')?.onclick)"
     ), "No ready action popup")
-    observer.evaluate(f"{popup}.document.querySelector('#ro-check').click()")
+    observer.evaluate(f"{popup}.document.querySelector('{selector}').click()")
     result = wait_for(lambda: observer.evaluate(
+        f"!{popup}?.document.querySelector('{selector}')?.disabled && "
         f"{popup}?.document.querySelector('#ro-status')?.value"
     ), "No diagnostic result")
     observer.evaluate(f"{popup}.close()")
@@ -73,6 +74,8 @@ def run(folder, profile):
             assert not visible(), "Unexpected access before activation"
             assert check_popup(observer) == "Tabela de recebidos presente. Tabela de gerados presente."
             assert visible(), "Missing temporary access"
+            tab.set_content(TABLES.replace("PRIVATE", "<a>0000.000001/2026-01</a>"))
+            assert "Recebidos · linhas 1 · distintos 1" in check_popup(observer, "#ro-count")
             tab.set_content('<input type="password">' + TABLES)
             assert check_popup(observer).startswith("Abra Controle de Processos")
             tab.goto(OTHER)

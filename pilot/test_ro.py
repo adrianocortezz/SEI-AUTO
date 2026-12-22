@@ -73,7 +73,15 @@ with sync_playwright() as pw:
     page.set_content(received + f'<tr><td>{link}{link}</td></tr><tr hidden><td>PRIVATE</td></tr></table>'
                      + generated + '<tr><td><a><span>00000.000002/2026-02</span></a></td></tr></table>')
     totals = page.evaluate(count)
-    assert totals == dict(received=1, generated=1)
+    assert totals == dict(received=1, generated=1, uniqueReceived=1, uniqueGenerated=1, shared=0)
+    second = link.replace("000001","000002")
+    row = f"<tr><td>{link}</td></tr>"
+    page.set_content(received + row * 2 + "</table>" + generated + row +
+                     f"<tr><td>{second}</td></tr></table>")
+    totals = page.evaluate(count)
+    assert totals == dict(received=2, generated=2, uniqueReceived=1, uniqueGenerated=2, shared=1)
+    page.set_content((received + row + "</table>") * 2)
+    assert page.evaluate(count)["received"] == "unknown"
     popup.evaluate("""result => {
       chrome.scripting.executeScript = async opts => {
         if (opts.args[0] !== null || opts.args[1] !== true) throw Error();
@@ -81,12 +89,23 @@ with sync_playwright() as pw:
       };
     }""", totals)
     popup.click("#ro-count")
-    assert "recebidos 1 · gerados 1" in popup.inner_text("#ro-status")
-    for body, expected in [("", 0), ("PRIVATE", "unknown"), (link * 21, "limit"),
+    status = popup.inner_text("#ro-status")
+    assert "Recebidos · linhas 2 · distintos 1 · repetições 1" in status
+    assert "Nas duas tabelas · 1" in status and "Total sem duplicidade · 2" in status
+    for invalid in [dict(shared=2),dict(uniqueReceived=0),dict(received="PRIVATE")]:
+        popup.evaluate("result => {chrome.scripting.executeScript = async () => [{frameId:0,result}]}", totals | invalid)
+        popup.click("#ro-count")
+        assert "Verificação indisponível" in popup.inner_text("#ro-status")
+    for body, expected in [("", 0), (link + second, "unknown"), ("PRIVATE", "unknown"), (link * 21, "limit"),
                            (f"<span hidden>{link}</span>", "unknown")]:
         row = f"<tr><td>{body}</td></tr>" if body else ""
         page.set_content(received + row + "</table>")
-        assert page.evaluate(count) == dict(received=expected, generated=None)
+        partial = page.evaluate(count)
+        assert partial == dict(received=expected, generated=None, uniqueReceived=0 if expected == 0 else None,
+                               uniqueGenerated=None, shared=None)
+        popup.evaluate("result => {chrome.scripting.executeScript = async () => [{frameId:0,result}]}", partial)
+        popup.click("#ro-count")
+        assert "Total indisponível" in popup.inner_text("#ro-status")
     page.set_content(received + "<tr><td>x</td></tr>" * 500 + "</table>")
     assert page.evaluate(count)["received"] == "limit"
     browser.close()

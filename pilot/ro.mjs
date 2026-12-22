@@ -11,8 +11,10 @@ export function inspectStructure(url, count = false) {
   if (count) {
     const visible = element => element.checkVisibility({visibilityProperty:true, opacityProperty:true})
       && element.getClientRects().length > 0;
-    function total(selector) {
-      const table = document.querySelector(selector);
+    function total(selector, ids) {
+      const tables = document.querySelectorAll(selector);
+      if (tables.length > 1) return "unknown";
+      const table = tables[0];
       if (!table || !visible(table)) return null;
       if (table.rows.length > 500) return "limit";
       let rows = 0;
@@ -20,15 +22,28 @@ export function inspectStructure(url, count = false) {
         if (row.parentElement.tagName !== "TBODY" || !visible(row) || !row.querySelector("td")) continue;
         const links = row.getElementsByTagName("a");
         if (links.length > 20) return "limit";
-        const recognized = Array.from(links).some(link =>
-          link.closest("tr") === row && visible(link) &&
-          /^\d{4,5}\.\d{6}\/\d{4}-\d{2}$/.test(link.innerText.trim()));
-        if (!recognized) return "unknown";
+        const numbers = new Set();
+        for (const link of links) {
+          if (link.closest("tr") !== row || !visible(link)) continue;
+          const number = link.innerText.trim();
+          if (/^\d{4,5}\.\d{6}\/\d{4}-\d{2}$/.test(number)) numbers.add(number);
+        }
+        if (numbers.size !== 1) return "unknown";
+        ids.add(numbers.values().next().value);
         rows++;
       }
       return rows;
     }
-    return {received:total("table#tblProcessosRecebidos"), generated:total("table#tblProcessosGerados")};
+    const incoming = new Set(), outgoing = new Set();
+    const received = total("table#tblProcessosRecebidos", incoming);
+    const generated = total("table#tblProcessosGerados", outgoing);
+    const both = Number.isInteger(received) && Number.isInteger(generated);
+    return {
+      received, generated,
+      uniqueReceived:Number.isInteger(received) ? incoming.size : null,
+      uniqueGenerated:Number.isInteger(generated) ? outgoing.size : null,
+      shared:both ? [...incoming].filter(id => outgoing.has(id)).length : null
+    };
   }
   return {
     received: !!document.querySelector("table#tblProcessosRecebidos"),
@@ -54,8 +69,31 @@ export async function diagnose(api, count = false) {
         if (!Number.isInteger(value) || value < 0 || value > 500) throw Error();
         return String(value);
       }
-      return "Linhas visíveis nesta página — recebidos " + format(result.received) +
-        " · gerados " + format(result.generated);
+      const {received,generated,uniqueReceived,uniqueGenerated,shared} = result;
+      function summary(label,rows,unique) {
+        if (!Number.isInteger(rows)) {
+          if (unique !== null) throw Error();
+          return label + " · " + format(rows);
+        }
+        if (!Number.isInteger(unique) || unique < Math.min(rows,1) || unique > rows) throw Error();
+        return label + " · linhas " + format(rows) + " · distintos " + unique +
+          " · repetições " + (rows - unique);
+      }
+      const lines = [
+        "Página atual",
+        summary("Recebidos",received,uniqueReceived),
+        summary("Gerados",generated,uniqueGenerated)
+      ];
+      if (uniqueReceived !== null && uniqueGenerated !== null) {
+        if (!Number.isInteger(shared) || shared < 0 || shared > Math.min(uniqueReceived,uniqueGenerated))
+          throw Error();
+        lines.push("Nas duas tabelas · " + shared,
+          "Total sem duplicidade · " + (uniqueReceived + uniqueGenerated - shared));
+      } else {
+        if (shared !== null) throw Error();
+        lines.push("Total indisponível. Confira as duas tabelas.");
+      }
+      return lines.join("\n");
     }
     if (typeof result?.received !== "boolean" ||
         typeof result?.generated !== "boolean") return denied;
