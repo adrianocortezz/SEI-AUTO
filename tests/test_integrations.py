@@ -2,7 +2,7 @@ import io
 import json
 import unittest
 from sei_auto.integrations import n8n_items, gemini_request, review
-from sei_auto.mcp import decode, serve, VERSION, TOOL
+from sei_auto.mcp import decode, serve, VERSION, TOOL, REPORT_TOOL
 from sei_auto.capabilities import describe_capabilities
 
 
@@ -32,7 +32,7 @@ class IntegrationTests(unittest.TestCase):
         replies = list(map(json.loads, output.getvalue().splitlines()))
         self.assertEqual(len(replies), 8)
         self.assertEqual(replies[1]["result"]["protocolVersion"], VERSION)
-        self.assertEqual(replies[3]["result"]["tools"], [TOOL])
+        self.assertEqual(replies[3]["result"]["tools"], [TOOL, REPORT_TOOL])
         self.assertEqual(json.loads(replies[4]["result"]["content"][0]["text"]), describe_capabilities())
         for i in (0, 5, 6, 7):
             self.assertIn("error", replies[i])

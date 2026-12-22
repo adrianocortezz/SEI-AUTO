@@ -3,6 +3,7 @@ import json
 import sys
 import math
 from .capabilities import describe_capabilities
+from .report import TOOL as REPORT_TOOL, summarize
 
 VERSION = "2025-06-18"
 TOOL = {"name": "sei_capabilities", "description": "Read offline capability metadata",
@@ -87,14 +88,20 @@ class Session:
                 return error(-32602)
             self.phase = "starting"
             return {"result": {"protocolVersion": VERSION, "capabilities": {"tools": {}},
-                               "serverInfo": {"name": "sei-auto", "version": "3.3.0"}}}
+                               "serverInfo": {"name": "sei-auto", "version": "3.4.0"}}}
         if method == "ping" and not params:
             return {"result": {}}
         if self.phase != "ready":
             return error(-32600)
         if method == "tools/list":
-            return error(-32602) if params else {"result": {"tools": [TOOL]}}
+            return error(-32602) if params else {"result": {"tools": [TOOL, REPORT_TOOL]}}
         if method == "tools/call":
+            if params.get("name") == REPORT_TOOL["name"] and set(params) == {"name", "arguments"}:
+                try:
+                    result = summarize(params["arguments"])
+                except ValueError:
+                    return error(-32602)
+                return {"result": {"content": [{"type": "text", "text": json.dumps(result)}]}}
             if (set(params) - {"name", "arguments"} or params.get("name") != TOOL["name"]
                     or params.get("arguments", {}) != {}):
                 return error(-32602)

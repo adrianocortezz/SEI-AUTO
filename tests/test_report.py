@@ -3,6 +3,7 @@ import json
 from pathlib import Path
 import unittest
 from sei_auto.report import summarize
+from sei_auto.mcp import Session, REPORT_TOOL
 
 
 class ReportTests(unittest.TestCase):
@@ -22,3 +23,14 @@ class ReportTests(unittest.TestCase):
                        {"atrasado": None}, {"em_dia": 3}, {"sem_data": "1"}):
             with self.assertRaises(ValueError):
                 summarize({**self.report, "counts": {**self.report["counts"], **fields}})
+
+    def test_mcp(self):
+        client = Session()
+        client.phase = "ready"
+        params = {"name": REPORT_TOOL["name"], "arguments": self.report}
+        reply = client.dispatch("tools/call", params)
+        self.assertEqual(json.loads(reply["result"]["content"][0]["text"]), summarize(self.report))
+        self.report["PRIVATE"] = "bad"
+        reply = client.dispatch("tools/call", params)
+        self.assertEqual(reply["error"]["code"], -32602)
+        self.assertNotIn("PRIVATE", str(reply))
