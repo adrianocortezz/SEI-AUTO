@@ -8,16 +8,16 @@
 <label>Tema <select id="theme"><option value="auto">Automático</option><option value="light">Claro</option><option value="dark">Escuro</option></select></label>
 <p>Somente dados sintéticos · A sessão é descartada ao fechar.</p>
 <details><summary>Arquivos JSON locais</summary>
-<select id="profile" aria-label="Perfil"><option>fixture-v4</option><option>fixture-v5</option><option>prazos-v1</option><option>workspace-v1</option></select>
-<p>Para arquivos da CLI com --quadro, escolha prazos-v1. Para restaurar a cópia completa, escolha workspace-v1 (24 MiB). Outros perfis (1 MiB) limpam documentos. Importar substitui a sessão atual.</p>
+<select id="profile" aria-label="Perfil"><option>fixture-v4</option><option>fixture-v5</option><option>prazos-v1</option><option>workspace-v1</option><option>workspace-v2</option></select>
+<p>Para arquivos da CLI com --quadro, escolha prazos-v1. Escolha workspace-v1 ou workspace-v2 conforme a cópia (24 MiB). Outros perfis (1 MiB) limpam documentos. Importar substitui a sessão atual.</p>
 <input type="file" id="file" accept=".json" aria-label="Arquivo sintético">
 <button id="load">Importar</button>
-<p>A cópia inclui todo o quadro e os documentos em texto aberto, sem visões ou rascunhos.</p>
+<p>Cópias em texto aberto incluem o quadro inteiro e o índice. A v2 inclui também preferências e buscas das visões salvas. Rascunhos ficam de fora.</p>
 <details><summary>Preferências visuais</summary>
 <button id="saveStyle">Baixar preferências</button>
 <input type="file" id="styleFile" accept=".json" aria-label="Preferências JSON">
 <button id="loadStyle">Aplicar preferências</button><output id="styleNote"></output></details>
-<button id="backup">Baixar cópia JSON</button></details>
+<button id="backup">Baixar v1</button><button id="backupFull">Baixar v2 com visões</button></details>
 <p id="notice" role="status"></p>
 <details id="overview"><summary>Painel do quadro completo</summary>
 <p>Inclui todos os estados e páginas. Clique em um indicador para substituir os filtros.</p>

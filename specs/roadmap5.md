@@ -24,3 +24,4 @@ Versões principais correspondem a novos contratos de sessão, interoperabilidad
 2.7.0 · ℹ pass 27 Node · Ran 44 tests in 0.571s Python · Adaptadores sintéticos / Synthetic adapters
 2.8.0 · ℹ pass 27 Node · Ran 44 tests in 0.582s Python · Lote reversível / Reversible batch
 2.9.0 · ℹ pass 28 Node · Ran 44 tests in 0.619s Python · Preferências visuais / Display preferences
+3.0.0 · ℹ pass 29 Node · Ran 44 tests in 0.641s Python · Sessão portátil / Portable session

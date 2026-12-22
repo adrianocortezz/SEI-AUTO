@@ -322,3 +322,14 @@ test("V29 only visual settings, no records or custom selectors", () => {
   for (const extra of [{rows:[]},{theme:"x"},{group:"__proto__"},{sort:"x"},{compact:"false"}])
     assert.throws(() => preferences({...data,...extra}));
 });
+import {restoreV2,sessionV2} from "../extension/session.mjs";
+test("W30 versioned backup rejects duplicate views and dynamic properties", () => {
+  const style = {schema:"sei-auto.preferences.v1",theme:"auto",compact:true,sort:"id",group:"kanban"};
+  const view = {sort:"id",compact:true,group:"kanban",query:"",filter:"",only:true,pending:false,urgency:"",reference:"",warning:"7"};
+  const data = sessionV2(snapshot([],new Set(),new Documents(),"",7),style,new Map([["A",view]]));
+  assert.deepEqual(restoreV2(data).views.get("A"),view);
+  assert.throws(() => restoreV2({...data,views:data.views.concat(data.views)}));
+  for (const extra of [{warning:"366"},{reference:"bad"},{onclick:"x"},{filter:["closed"]}]) {
+    assert.throws(() => restoreV2({...data,views:[{name:"A",view:{...view,...extra}}]}));
+  }
+});

@@ -1,4 +1,4 @@
-import {preferences} from "./session.mjs";
+import {preferences,sessionV2,restoreV2,validateView,viewFields} from "./session.mjs";
 import {guide,geminiPlan,n8nPlan} from "./core.mjs";
 import {compose} from "./core.mjs";
 import {Documents, Tasks, snapshot, snapshotLimit, restore} from "./session.mjs";
@@ -206,7 +206,10 @@ function applyTheme() {
 scheme.onchange = el("theme").onchange = applyTheme;
 applyTheme();
 
-const filters = ["sort","compact","group","query","filter","only","pending","urgency","reference","warning"];
+const filters = viewFields;
+function property(id) {
+  return el(id).type === "checkbox" ? "checked" : "value";
+}
 const views = new Map();
 function refreshViews(name = "") {
   el("views").replaceChildren(new Option("Escolha uma visão",""),
@@ -222,17 +225,16 @@ for (const id of filters) el(id).oninput = () => {
 };
 el("remember").onclick = () => edit("Nome único · até 40 caracteres","Até 10 visões por importação","",40,name => {
   if (!name || views.has(name) || views.size >= 10) throw Error("NAME");
-  views.set(name,filters.map(id => {
-    const field = el(id);
-    return [id,field.type === "checkbox" ? "checked" : "value"];
-  }).map(([id,key]) => [id,key,el(id)[key]]));
+  const view = Object.fromEntries(filters.map(id => [id,el(id)[property(id)]]));
+  view.warning = String(el("warning").valueAsNumber);
+  views.set(name,validateView(view));
   refreshViews(name);
 });
 el("views").onchange = () => {
   const view = views.get(el("views").value);
   el("forget").disabled = !view;
   if (!view) return;
-  for (const [id,key,value] of view) el(id)[key] = value;
+  for (const id of filters) el(id)[property(id)] = view[id];
   page = 1;
   render();
 };
@@ -243,14 +245,14 @@ el("forget").onclick = () => {
 el("load").onclick = async () => {
   const file = el("file").files[0];
   const profile = el("profile").value;
-  const workspace = profile === "workspace-v1";
+  const workspace = profile === "workspace-v1" || profile === "workspace-v2";
   el("load").disabled = true;
   try {
     if (!file || file.size > (workspace ? snapshotLimit : 1048576)) throw Error();
     const text = new TextDecoder("utf-8",{fatal:true}).decode(await file.arrayBuffer());
     const data = JSON.parse(text);
     if (!workspace && data?.schema === "sei-auto.workspace.v1") throw Error("PROFILE");
-    const imported = workspace ? restore(data) : readBoard(profile,data);
+    const imported = profile === "workspace-v2" ? restoreV2(data) : workspace ? restore(data) : readBoard(profile,data);
     clearUndo();
     rows = imported.rows;
     populateSources();
@@ -260,6 +262,8 @@ el("load").onclick = async () => {
     stars.clear();
     for (const id of imported.stars || []) stars.add(id);
     views.clear();
+    if (imported.style) useStyle(imported.style);
+    for (const [name,view] of imported.views || []) views.set(name,view);
     refreshViews();
     page = 1;
     el("urgency").value = "";
@@ -411,11 +415,14 @@ el("left").oninput = el("right").oninput = () => { el("diff").textContent = ""; 
 el("search").oninput = renderIndex;
 render();
 
-el("backup").onclick = () => {
+el("backup").onclick = () => saveWorkspace(false);
+el("backupFull").onclick = () => saveWorkspace(true);
+function saveWorkspace(full) {
   try {
     if (!el("reference").validity.valid) throw Error("DATE");
     const data = snapshot(rows,stars,documents,el("reference").value,el("warning").valueAsNumber);
-    downloadJSON(data,"sei-auto-workspace.json");
+    if (full) downloadJSON(sessionV2(data,styleSnapshot(),views),"sei-auto-workspace-v2.json");
+    else downloadJSON(data,"sei-auto-workspace.json");
   } catch {
     el("notice").textContent = "Cópia indisponível. Confira referência, alerta e limite de 24 MiB.";
   }

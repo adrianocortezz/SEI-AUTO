@@ -32,7 +32,7 @@ Use somente dados sintéticos. Descompacte a distribuição e abra o terminal ne
 
 Use synthetic data only. Unzip the distribution and open a terminal there with a Python 3.10+ virtual environment activated. Run the commands below. Extract extension.zip separately and choose **Load unpacked** in chrome://extensions developer mode where permitted. Select the matching fixture profile and import the JSON example. Search by title, ID or project, toggle stars, compare text by line or check deadlines against an explicit reference date. Import resets the board. Closing the popup clears all state. These are synthetic profiles without live SEI access.
 
-    python -m pip install --no-index --no-deps sei_auto-2.9.0-py3-none-any.whl
+    python -m pip install --no-index --no-deps sei_auto-3.0.0-py3-none-any.whl
     sei-auto examples/prazos.csv --hoje 2026-12-01
     sei-auto-export n8n
     sei-auto-export gemini
@@ -136,3 +136,6 @@ A prévia lista todos os resultados. Desfaça o último lote antes de outra muda
 
 ### 2.9.0 · Preferências visuais / Display preferences
 Arquivos JSON locais permite transportar tema, densidade, ordem e agrupamento sem registros. / Export or apply only display preferences, up to 4 KiB.
+
+### 3.0.0 · Sessão portátil / Portable session
+A cópia workspace-v2 reúne quadro, documentos, preferências e até dez visões com suas buscas. Arquivo em texto aberto. A v1 continua disponível. / Use workspace-v2 to restore saved filter views and display settings alongside the board. Both formats contain plaintext synthetic data.

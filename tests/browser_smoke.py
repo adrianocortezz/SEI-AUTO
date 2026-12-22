@@ -122,6 +122,10 @@ def exercise(page):
     page.click("#index button:text-is('Revisão')")
     page.click("#compare")
     assert "− Um  + Dois" in page.inner_text("#diff")
+    with page.expect_download() as full:
+        page.click("#backupFull")
+    backup_v2 = full.value.path().read_bytes()
+    assert json.loads(backup_v2)["views"][0]["name"] == "Fila"
     with page.expect_download() as download:
         page.click("#backup")
     backup = download.value.path().read_bytes()
@@ -141,6 +145,13 @@ def exercise(page):
     assert page.locator("#index .entry").count() == 0
     assert not page.input_value("#left") and not page.inner_text("#diff")
     assert page.locator("#board summary").inner_text().endswith("0")
+    page.select_option("#profile", "workspace-v2")
+    page.set_input_files("#file", dict(name="v2.json", mimeType="application/json", buffer=backup_v2))
+    page.click("#load")
+    expect(page.locator("#views option")).to_have_count(2)
+    assert page.is_checked("#compact")
+    page.select_option("#views", "Fila")
+    assert page.input_value("#query") == "projeto:teste"
     page.select_option("#profile", "workspace-v1")
     page.set_input_files("#file", dict(name="copy.json", mimeType="application/json", buffer=backup))
     page.click("#load")

@@ -1,4 +1,4 @@
-import {searchPredicate,deadline,exactFields,normalize,states} from "./core.mjs";
+import {searchPredicate,deadline,exactFields,normalize,states,dueLabels} from "./core.mjs";
 // Independent session-only collections. MIT, AI-assisted.
 function bounded(value, limit) {
   if (typeof value !== "string" || value.length > limit || !value.trim()) throw Error("INVALID");
@@ -137,4 +137,37 @@ export function preferences(data) {
       !["state","kanban","project","due"].includes(data.group) ||
       !["due","-due","id","-id","title","-title"].includes(data.sort)) throw Error("PREFERENCES");
   return {...data};
+}
+
+export const viewFields = ["sort","compact","group","query","filter","only","pending","urgency","reference","warning"];
+
+export function validateView(view) {
+  if (!exactFields(view,viewFields) || typeof view.query !== "string" || view.query.length > 128 ||
+      /[\r\n]/u.test(view.query) || typeof view.only !== "boolean" || typeof view.pending !== "boolean" ||
+      typeof view.filter !== "string" || (view.filter && !Object.hasOwn(states,view.filter)) ||
+      typeof view.urgency !== "string" || (view.urgency && !Object.hasOwn(dueLabels,view.urgency)) ||
+      typeof view.warning !== "string" || !/^\d{1,3}$/u.test(view.warning) ||
+      typeof view.reference !== "string") throw Error("VIEW");
+  preferences({schema:"sei-auto.preferences.v1",theme:"auto",compact:view.compact,group:view.group,sort:view.sort});
+  deadline(view.reference || "2000-01-01",view.reference || "2000-01-01",Number(view.warning));
+  return {...view};
+}
+
+export function sessionV2(workspace,style,views) {
+  const data = {schema:"sei-auto.workspace.v2",workspace,style,views:Array.from(views,([name,view]) => ({name,view}))};
+  restoreV2(data);
+  return data;
+}
+
+export function restoreV2(data) {
+  if (!exactFields(data,["schema","workspace","style","views"]) || data.schema !== "sei-auto.workspace.v2" ||
+      !Array.isArray(data.views) || data.views.length > 10) throw Error("SESSION");
+  const views = new Map();
+  for (const entry of data.views) {
+    if (!exactFields(entry,["name","view"])) throw Error("VIEW");
+    const name = bounded(entry.name,40);
+    if (name !== entry.name || /[\r\n]/u.test(name) || views.has(name)) throw Error("NAME");
+    views.set(name,validateView(entry.view));
+  }
+  return {...restore(data.workspace),style:preferences(data.style),views};
 }
