@@ -153,3 +153,24 @@ export function readBoard(profile, data) {
   });
   return {rows,reference,warning};
 }
+
+export function dashboard(rows, stars, reference, warning) {
+  const counts = {all:rows.length, only:0, pending:0, sem_data:0,
+    atrasado:0, vence_hoje:0, proximo:0, em_dia:0};
+  let tasks = 0, open = 0;
+  for (const row of rows) {
+    if (stars.has(row.id)) counts.only++;
+    if (row.tasks) {
+      const remaining = row.tasks.pending;
+      if (remaining) counts.pending++;
+      tasks += row.tasks.items.length;
+      open += remaining;
+    }
+    if (!row.due) counts.sem_data++;
+    else if (reference) counts[deadline(row.due,reference,warning)]++;
+  }
+  if (!reference) {
+    for (const key of ["atrasado","vence_hoje","proximo","em_dia"]) counts[key] = null;
+  }
+  return {counts,tasks,done:tasks-open};
+}

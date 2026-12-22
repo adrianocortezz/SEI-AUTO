@@ -1,6 +1,6 @@
 import {Documents, Tasks, snapshot, snapshotLimit, restore} from "./session.mjs";
 let documents = new Documents();
-import {readBoard, normalize, board, states, deadline, differences, dueLabels, pageOf} from "./core.mjs";
+import {dashboard, readBoard, normalize, board, states, deadline, differences, dueLabels, pageOf} from "./core.mjs";
 const el = id => document.getElementById(id);
 const stars = new Set();
 let rows = normalize("fixture-v5", {rows:[
@@ -69,7 +69,38 @@ function edit(label, preview, value, max, save, multiline = false) {
   input.select();
 }
 
+const metricLabels = {all:"Todos", only:"Favoritos", pending:"Com demandas abertas",
+  sem_data:"Sem prazo", atrasado:"Atrasados", vence_hoje:"Na referência",
+  proximo:"Próximos", em_dia:"Em dia"};
+for (const [key,label] of Object.entries(metricLabels)) {
+  const shortcut = button(label, () => {
+    el("query").value = el("filter").value = "";
+    el("only").checked = key === "only";
+    el("pending").checked = key === "pending";
+    el("urgency").value = Object.hasOwn(dueLabels,key) ? key : "";
+    refreshViews();
+    page = 1;
+    render();
+  });
+  shortcut.id = "metric-" + key;
+  el("metrics").append(shortcut);
+}
+
+function updateDashboard() {
+  const valid = el("reference").validity.valid && el("warning").validity.valid;
+  const {counts,tasks,done} = dashboard(rows,stars,valid ? el("reference").value : "",el("warning").valueAsNumber);
+  for (const [key,count] of Object.entries(counts)) {
+    const node = el("metric-" + key);
+    node.disabled = count === null;
+    node.textContent = metricLabels[key] + " · " + (count ?? "—");
+  }
+  el("progress").value = tasks ?
+    "Demandas concluídas · " + done + " de " + tasks + " (" + Math.floor(done*100/tasks) + "%)" :
+    "Nenhuma demanda cadastrada";
+}
+
 function updatePage(groups) {
+  updateDashboard();
   const valid = el("reference").validity.valid && el("warning").validity.valid;
   const reference = valid ? el("reference").value : "";
   el("hint").value = !valid ? "Confira a data e o alerta inteiro de 0 a 365 dias." :
@@ -272,6 +303,7 @@ function taskPanel(item) {
       check.checked = task.done;
       check.onchange = () => {
         task.done = check.checked;
+        updateDashboard();
         if (el("pending").checked && !tasks.pending) render();
         else {
           summary.textContent = "Demandas em aberto · " + tasks.pending;
@@ -284,6 +316,7 @@ function taskPanel(item) {
       }));
       line.append(label, rename, button("Excluir", () => {
         tasks.remove(task);
+        updateDashboard();
         if (el("pending").checked && !tasks.pending) render();
         else update();
       }));
@@ -293,6 +326,7 @@ function taskPanel(item) {
   panel.append(summary, list, input, button("Adicionar", () => {
     try {
       tasks.add(input.value);
+      updateDashboard();
       input.value = message.value = "";
       update();
       input.focus();

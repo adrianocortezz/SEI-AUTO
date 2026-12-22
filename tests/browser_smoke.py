@@ -35,7 +35,11 @@ def exercise(page):
     page.click("#board summary")
     page.fill("#board details input", "Verificar")
     page.click("#board details button")
+    page.click("#overview summary")
+    expect(page.locator("#metric-pending")).to_contain_text("· 1")
     page.check("#board details label input")
+    expect(page.locator("#progress")).to_contain_text("1 de 1 (100%)")
+    expect(page.locator("#metric-pending")).to_contain_text("· 0")
     page.click("button:text-is('Renomear')")
     page.fill("#change", "Descartar")
     page.click("#cancel")
@@ -154,7 +158,12 @@ def exercise(page):
     page.fill("#reference", "2024-03-01")
     page.select_option("#urgency", "atrasado")
     assert page.inner_text(".due output") == "Atrasado"
+    page.fill("#query", "inexistente")
+    page.click("#metric-atrasado")
+    assert page.input_value("#query") == ""
+    expect(page.locator("article")).to_have_count(1)
     page.fill("#warning", "366")
+    assert page.is_disabled("#metric-atrasado")
     assert page.inner_text(".due output") == "Sem classificação"
     assert page.input_value("#urgency") == ""
     page.fill("#warning", "7")
@@ -186,6 +195,8 @@ def exercise(page):
     page.fill("#query", "saude exemplo")
     assert page.locator("article").count() == 1
     assert page.input_value("article input") == "Projeto Saúde"
+    expect(page.locator("#metric-all")).to_have_text("Todos · 1000")
+    expect(page.locator("#progress")).to_have_text("Nenhuma demanda cadastrada")
     page.fill("article input", "Outro")
     page.click("#batch")
     assert not page.locator("#editor").is_visible()

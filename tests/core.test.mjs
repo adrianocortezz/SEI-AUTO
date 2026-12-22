@@ -251,3 +251,22 @@ test("L14 workspace round trip and nested validation", () => {
     assert.throws(() => restore(candidate));
   }
 });
+import {dashboard} from "../extension/core.mjs";
+test("D1–2 all pages, records vs tasks and inclusive deadline window", () => {
+  const tasks = new Tasks();
+  tasks.add("A");
+  tasks.add("B");
+  tasks.add("C");
+  tasks.items[0].done = true;
+  const rows = Array.from({length:60},(_,id) => ({id}));
+  rows[59].tasks = tasks;
+  ["2024-02-28","2024-02-29","2024-03-07","2024-03-08"].forEach((due,i) => rows[i].due = due);
+  assert.deepEqual(dashboard(rows,new Set([59]),"2024-02-29",7),{
+    counts:{all:60,only:1,pending:1,sem_data:56,atrasado:1,vence_hoje:1,proximo:1,em_dia:1},
+    tasks:3,done:1
+  });
+  const empty = dashboard([],new Set(),"",NaN);
+  assert.equal(empty.tasks,0);
+  assert.equal(empty.counts.atrasado,null);
+  assert.equal(empty.counts.sem_data,0);
+});
