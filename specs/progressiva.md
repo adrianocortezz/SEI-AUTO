@@ -50,3 +50,5 @@ Versões minor cumulativas na primeira linha de ancestrais. Recuperar código in
 4.6.0 · Add clickable calendar grid and single-day selection · ℹ pass 34 Node · Ran 53 tests in 0.868s Python
 
 4.7.0 · Jump to the first due date on or after the reference · ℹ pass 35 Node · Ran 53 tests in 0.867s Python
+
+4.8.0 · Download date and count pairs without record identifiers · ℹ pass 36 Node · Ran 53 tests in 0.814s Python

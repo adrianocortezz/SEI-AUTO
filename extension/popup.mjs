@@ -1,3 +1,4 @@
+import {schedule} from "./core.mjs";
 import {nextDue} from "./core.mjs";
 import {calendar} from "./core.mjs";
 import {referenceWeek} from "./core.mjs";
@@ -611,6 +612,8 @@ el("week").onclick = () => applyQuery(referenceWeek(el("reference").value));
 function renderAgenda() {
   if (!el("agenda").open) return;
   const months = calendar(rows);
+  el("exportSchedule").disabled = !months.size;
+  el("exportSchedule").onclick = () => downloadJSON(schedule(months),"sei-auto-agenda.json");
   const select = el("month");
   const chosen = select.value;
   const refField = el("reference");

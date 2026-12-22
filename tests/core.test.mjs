@@ -379,3 +379,8 @@ test("4.7 jump to first deadline on or after reference", () => {
   assert.equal(nextDue(dateRows,"2028-03-02"),null);
   assert.throws(() => nextDue(dateRows,""));
 });
+import {schedule} from "../extension/core.mjs";
+test("4.8 export dates and counts only", () => {
+  assert.deepEqual(schedule(calendar([dateRows[1],dateRows[1],dateRows[3]])),
+    {schema:"sei-auto.schedule.v1",days:[{date:"2028-02-29",count:2}]});
+});
