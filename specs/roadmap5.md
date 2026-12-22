@@ -18,3 +18,4 @@ Fontes comportamentais F01–F06 do inventário e histórico S2. Implementação
 Versões principais correspondem a novos contratos de sessão, interoperabilidade e superfície de trabalho. Preservar o popup e os formatos anteriores. Sem ampliação de permissões. Verificar cabeçalhos e validação com Node/Python, interações com Chromium descartável, distribuir cada commit e verificar CI final. Manter pacotes locais, sem releases. Windows, IA externa e homologação real adiados.
 2.2.0 · ℹ pass 22 Node · Ran 44 tests in 0.609s Python · Local Kanban
 2.3.0 · ℹ pass 23 Node · Ran 44 tests in 0.534s Python · Modelos de texto / Text templates
+2.4.0 · ℹ pass 24 Node · Ran 44 tests in 0.519s Python · Comparação e impressão / Compare and print

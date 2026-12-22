@@ -279,3 +279,9 @@ test("E23 current state, literal content and completed tasks", () => {
   assert.ok(compose("review",row).endsWith("[x] A"));
   assert.throws(() => compose("constructor",row));
 });
+test("P24 insertion, deletion and bounded alignment", () => {
+  assert.deepEqual(differences("A\nB","A\nC\nB"),["2  − ∅  + C"]);
+  assert.deepEqual(differences("A\nC\nB","A\nB"),["2  − C  + ∅"]);
+  assert.match(differences("a\n".repeat(1000),"b\n".repeat(1000))[0],/posição/);
+  assert.deepEqual(differences("\n".repeat(1000),"\n".repeat(1000)),[]);
+});

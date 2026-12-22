@@ -78,9 +78,33 @@ export function deadline(due, reference, warning = 7) {
 
 export function differences(a,b) {
   const left = a.split("\n"), right = b.split("\n");
+  if (a === b) return [];
   const changes = [];
-  for (let i=0; i<Math.max(left.length,right.length); i++)
-    if (left[i] !== right[i]) changes.push((i+1) + "  − " + (left[i] ?? "∅") + "  + " + (right[i] ?? "∅"));
+  // Bound alignment memory. Large inputs use the positional comparison.
+  const width = right.length+1;
+  const size = (left.length+1)*width;
+  const scores = size <= 500000 ? new Uint16Array(size) : null;
+  if (scores) {
+    for (let i=left.length-1;i>=0;i--) {
+      for (let j=right.length-1;j>=0;j--) {
+        const k = i*width+j;
+        scores[k] = left[i] === right[j] ? scores[k+width+1]+1 :
+          Math.max(scores[k+width],scores[k+1]);
+      }
+    }
+  } else changes.push("Comparação por posição · textos extensos");
+  let i = 0, j = 0;
+  while (i < left.length || j < right.length) {
+    if (left[i] === right[j]) { i++; j++; continue; }
+    const k = i*width+j;
+    const remove = i < left.length && j < right.length && scores && scores[k+width] > scores[k+1];
+    const insert = i < left.length && j < right.length && scores && scores[k+1] > scores[k+width];
+    const before = insert ? undefined : left[i];
+    const after = remove ? undefined : right[j];
+    changes.push((i+1) + "  − " + (before ?? "∅") + "  + " + (after ?? "∅"));
+    if (!insert) i++;
+    if (!remove) j++;
+  }
   return changes;
 }
 

@@ -3,7 +3,7 @@
 <head><meta charset="utf-8"><title>SEI-AUTO</title>
 <link rel="stylesheet" href="popup.css">
 <script type="module" src="popup.mjs"></script></head>
-<body><main>
+<body><pre id="paper"></pre><main>
 <h1>SEI-AUTO</h1>
 <label>Tema <select id="theme"><option value="auto">Automático</option><option value="light">Claro</option><option value="dark">Escuro</option></select></label>
 <p>Somente dados sintéticos · A sessão é descartada ao fechar.</p>
@@ -57,6 +57,7 @@
 <select id="model" aria-label="Modelo"><option value="summary">Resumo</option><option value="review">Lista de revisão</option><option value="note">Encaminhamento</option></select>
 <button id="insert">Inserir no cursor</button></div>
 <textarea id="text" maxlength="8192" placeholder="Texto sintético" aria-label="Conteúdo"></textarea>
+<button id="print">Imprimir rascunho / Salvar PDF</button>
 <button id="save">Indexar</button><output id="message"></output>
 <input id="search" maxlength="128" placeholder="Nome ou conteúdo" aria-label="Buscar documento">
 <div id="index"></div><p>Selecione original e revisão ou escreva nos campos.</p>

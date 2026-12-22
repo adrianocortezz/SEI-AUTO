@@ -54,3 +54,9 @@ h2 {overflow-wrap:anywhere}
 .lanes article {cursor:grab;display:grid;overflow-wrap:anywhere}
 .lanes article select {max-width:100%;cursor:pointer}
 #sourceRow {max-width:150px}
+#paper {display:none}
+@media print {
+  main {display:none}
+  body {width:auto;margin:0;color:black;background:white}
+  #paper {display:block;font:12pt/1.5 serif}
+}

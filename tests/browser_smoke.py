@@ -91,6 +91,9 @@ def exercise(page):
     page.fill("#text", "Prefixo ")
     page.click("#insert")
     assert page.input_value("#text").startswith("Prefixo Z — <img> atualizado")
+    page.emulate_media(media="print")
+    assert not page.locator("main").is_visible()
+    page.emulate_media(media="screen")
     for name, text in [("Ação", "Um"), ("B", "Dois")]:
         page.fill("#name", name)
         page.fill("#text", text)

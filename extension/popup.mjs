@@ -432,7 +432,7 @@ function kanban(container, buckets) {
     item.state = state;
     render();
     el("notice").textContent = "Estado local alterado para " + states[state] + ".";
-    const next = Array.from(grid.parentNode ? grid.querySelectorAll("select") : container.querySelectorAll("select"))
+    const next = Array.from(container.querySelectorAll("select"))
       .find(node => node.dataset.id === item.id);
     (next || el("group")).focus();
   }
@@ -488,3 +488,12 @@ el("insert").onclick = () => {
   field.focus();
   el("message").value = "Modelo inserido. Revise antes de indexar.";
 };
+el("print").onclick = () => {
+  if (!el("text").value.trim()) {
+    el("message").value = "Escreva um rascunho antes de imprimir.";
+    return;
+  }
+  el("paper").textContent = el("text").value;
+  window.print();
+};
+window.addEventListener("afterprint", () => { el("paper").textContent = ""; });
