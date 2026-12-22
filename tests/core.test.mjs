@@ -355,3 +355,8 @@ test("4.2 inclusive interval, negation and invalid ranges", () => {
   assert.deepEqual(dateMatches("-periodo:2028-03-01..2028-02-28"),[]);
   assert.deepEqual(dateMatches("-periodo:bad..date"),[]);
 });
+import {referenceWeek} from "../extension/core.mjs";
+test("4.3 ISO week crossing year and upper bound", () => {
+  assert.equal(referenceWeek("2027-01-01"),"periodo:2026-12-28..2027-01-03");
+  assert.ok(referenceWeek("9999-12-31").endsWith("9999-12-31"));
+});

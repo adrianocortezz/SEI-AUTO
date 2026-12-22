@@ -283,3 +283,11 @@ export function n8nPlan(summary) {
     result.push({json:{category:"indefinido",count:counts.all-counts.sem_data}});
   return result;
 }
+
+export function referenceWeek(reference) {
+  const value = day(reference);
+  const monday = value - (new Date(value*86400000).getUTCDay()+6)%7;
+  const iso = n => new Date(n*86400000).toISOString().slice(0,10);
+  return "periodo:" + iso(Math.max(day("0001-01-01"),monday)) + ".." +
+    iso(Math.min(day("9999-12-31"),monday+6));
+}

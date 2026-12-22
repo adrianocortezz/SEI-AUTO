@@ -1,3 +1,4 @@
+import {referenceWeek} from "./core.mjs";
 import {preferences,sessionV2,restoreV2,validateView,viewFields} from "./session.mjs";
 import {guide,geminiPlan,n8nPlan,indicators} from "./core.mjs";
 import {compose} from "./core.mjs";
@@ -111,6 +112,7 @@ function updateDashboard() {
 }
 
 function updatePage(groups) {
+  el("week").disabled = !el("reference").value || !el("reference").validity.valid;
   updateDashboard();
   const valid = el("reference").validity.valid && el("warning").validity.valid;
   const reference = valid ? el("reference").value : "";
@@ -589,3 +591,13 @@ el("loadStyle").onclick = async () => {
     el("styleNote").value = "Preferências inválidas. Limite de 4 KiB.";
   } finally { el("loadStyle").disabled = false; }
 };
+function applyQuery(query) {
+  el("query").value = query;
+  el("filter").value = el("urgency").value = "";
+  el("pending").checked = el("only").checked = false;
+  refreshViews();
+  page = 1;
+  render();
+  el("query").focus();
+}
+el("week").onclick = () => applyQuery(referenceWeek(el("reference").value));
