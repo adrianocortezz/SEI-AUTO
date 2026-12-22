@@ -24,3 +24,5 @@ Versões minor cumulativas na primeira linha de ancestrais. Recuperar código in
 3.3.0 · Read bounded JSON from stdin with duplicate-key rejection · ℹ pass 30 Node · Ran 47 tests in 0.607s Python
 
 3.4.0 · Serve validated indicator summaries over MCP · ℹ pass 30 Node · Ran 48 tests in 0.578s Python
+
+3.5.0 · Add Portuguese text report and explicit missing-data labels · ℹ pass 30 Node · Ran 49 tests in 0.642s Python

@@ -19,3 +19,6 @@ class ReportCLI(unittest.TestCase):
             reply = self.cli(data=data)
             self.assertEqual(reply.returncode, 2)
             self.assertFalse(reply.stdout)
+
+    def test_text(self):
+        self.assertIn(b"Registros: 5", self.cli("--formato", "texto").stdout)

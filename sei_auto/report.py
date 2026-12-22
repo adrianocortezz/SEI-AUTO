@@ -42,14 +42,29 @@ def summarize(data):
             "upcoming": None if unknown else dates[2]}
 
 
+LABELS = {"records": "Registros", "favorites": "Favoritos", "with_open_tasks": "Com demandas abertas",
+          "undated": "Sem prazo", "unclassified": "Sem classificação",
+          "overdue_or_due": "Atrasados ou vencendo na referência", "upcoming": "Próximos"}
+
+
+def emit(result, mode):
+    if mode == "texto":
+        for key, value in result.items():
+            print(f"{LABELS[key]}: {value if value is not None else 'indisponível'}")
+    else:
+        print(json.dumps(result))
+
+
 def main():
+    import argparse
     from .mcp import decode
+    parser = argparse.ArgumentParser(prog="sei-auto-report", allow_abbrev=False)
+    parser.add_argument("--formato", choices=("json", "texto"), default="json")
+    args = parser.parse_args()
     try:
-        if len(sys.argv) != 1:
-            raise ValueError("ARGS")
         result = summarize(decode(sys.stdin.buffer.read(4097)))
     except ValueError:
         print("INVALID_REPORT", file=sys.stderr)
         return 2
-    print(json.dumps(result))
+    emit(result, args.formato)
     return 0
