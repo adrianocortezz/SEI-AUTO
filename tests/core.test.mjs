@@ -301,3 +301,17 @@ test("N26 aggregated alert queue excludes nonurgent and handles unknowns", () =>
   assert.deepEqual(plan("2025-12-01"),[{category:"vence_hoje",count:1},{category:"sem_data",count:1}]);
   assert.deepEqual(plan("").at(-1),{category:"indefinido",count:2});
 });
+test("A27 richer fixtures and strict profile isolation", () => {
+  const sample = n => JSON.parse(readFileSync("examples/board-v"+n+".json"));
+  const a = readBoard("fixture-v4",sample(4));
+  assert.deepEqual(a,readBoard("fixture-v5",sample(5)));
+  assert.equal(a.rows[0].due,"2028-02-29");
+  assert.equal(a.rows[0].project,"Treinamento");
+  const data = sample(4);
+  data.items[0].vencimento = "29/02/2027";
+  assert.throws(() => readBoard("fixture-v4",data));
+  const v5 = sample(5);
+  v5.rows[0].project = 7;
+  assert.throws(() => readBoard("fixture-v5",v5));
+  assert.throws(() => readBoard("fixture-v5",{schema:"unknown",rows:[]}));
+});

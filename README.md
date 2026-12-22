@@ -32,7 +32,7 @@ Use somente dados sintéticos. Descompacte a distribuição e abra o terminal ne
 
 Use synthetic data only. Unzip the distribution and open a terminal there with a Python 3.10+ virtual environment activated. Run the commands below. Extract extension.zip separately and choose **Load unpacked** in chrome://extensions developer mode where permitted. Select the matching fixture profile and import the JSON example. Search by title, ID or project, toggle stars, compare text by line or check deadlines against an explicit reference date. Import resets the board. Closing the popup clears all state. These are synthetic profiles without live SEI access.
 
-    python -m pip install --no-index --no-deps sei_auto-2.6.0-py3-none-any.whl
+    python -m pip install --no-index --no-deps sei_auto-2.7.0-py3-none-any.whl
     sei-auto examples/prazos.csv --hoje 2026-12-01
     sei-auto-export n8n
     sei-auto-export gemini
@@ -127,3 +127,6 @@ O painel sugere prioridades por regras fixas. A prévia Gemini contém apenas co
 
 ### 2.6.0 · Alertas n8n / n8n alerts
 Baixe os itens agrupados por categoria no painel. Registros em dia ficam fora. / Download grouped alert items for n8n. This is an item array, not a deployed workflow.
+
+### 2.7.0 · Adaptadores sintéticos / Synthetic adapters
+Veja examples/board-v4.json e board-v5.json. V4 aceita projeto e vencimento DD/MM/AAAA. V5 accepts project and due YYYY-MM-DD. These are synthetic schemas only.

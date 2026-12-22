@@ -78,7 +78,7 @@ def build(folder):
         for file in files:
             archive.write(file, file.name)
         for name in ["README.md", "LICENSE", "docs/V1.md", "examples/prazos.csv", "examples/quadro.json",
-                     "examples/v4.json", "examples/v5.json"]:
+                     "examples/v4.json", "examples/v5.json", "examples/board-v4.json", "examples/board-v5.json"]:
             archive.write(tree / name, name)
         archive.writestr("VALIDATION.txt", f"{head}\nPython {sys.version}\n{tests}\n")
         archive.writestr("SHA256SUMS", "".join(

@@ -21,3 +21,4 @@ Versões principais correspondem a novos contratos de sessão, interoperabilidad
 2.4.0 · ℹ pass 24 Node · Ran 44 tests in 0.519s Python · Comparação e impressão / Compare and print
 2.5.0 · ℹ pass 25 Node · Ran 44 tests in 0.615s Python · Orientação local / Local guidance
 2.6.0 · ℹ pass 26 Node · Ran 44 tests in 0.581s Python · Alertas n8n / n8n alerts
+2.7.0 · ℹ pass 27 Node · Ran 44 tests in 0.571s Python · Adaptadores sintéticos / Synthetic adapters

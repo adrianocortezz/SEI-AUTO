@@ -159,7 +159,29 @@ export function exactFields(value, keys) {
 }
 
 export function readBoard(profile, data) {
-  if (profile !== "prazos-v1") return {rows:normalize(profile,data), reference:"", warning:7};
+  if (profile !== "prazos-v1") {
+    if (data?.schema !== undefined) throw Error("PROFILE");
+    const rows = normalize(profile,data);
+    const legacy = profile === "fixture-v4";
+    const source = legacy ? data.items : data.rows;
+    rows.forEach((row,index) => {
+      const raw = source[index];
+      const project = legacy ? raw.projeto : raw.project;
+      const due = legacy ? raw.vencimento : raw.due;
+      if (project !== undefined) {
+        if (typeof project !== "string" || project.length > 64 || /[\r\n]/u.test(project)) throw Error("PROJECT");
+        row.project = project.trim();
+      }
+      if (due !== undefined) {
+        if (typeof due !== "string") throw Error("DATE");
+        const iso = legacy ? /^(\d{2})\/(\d{2})\/(\d{4})$/u.exec(due) : null;
+        if (legacy && !iso) throw Error("DATE");
+        row.due = legacy ? [iso[3],iso[2],iso[1]].join("-") : due;
+        day(row.due);
+      }
+    });
+    return {rows,reference:"",warning:7};
+  }
   if (!exactFields(data, ["schema","reference","warning","rows"]) ||
       data.schema !== "sei-auto.deadlines.v1" || !Array.isArray(data.rows) ||
       !data.rows.length || data.rows.length > 1000) throw Error("LAYOUT");
