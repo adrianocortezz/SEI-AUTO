@@ -25,3 +25,4 @@ Versões principais correspondem a novos contratos de sessão, interoperabilidad
 2.8.0 · ℹ pass 27 Node · Ran 44 tests in 0.582s Python · Lote reversível / Reversible batch
 2.9.0 · ℹ pass 28 Node · Ran 44 tests in 0.619s Python · Preferências visuais / Display preferences
 3.0.0 · ℹ pass 29 Node · Ran 44 tests in 0.641s Python · Sessão portátil / Portable session
+4.0.0 · ℹ pass 30 Node · Ran 47 tests in 0.568s Python · Indicadores Python e MCP / Aggregate reports
