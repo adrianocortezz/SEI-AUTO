@@ -67,3 +67,13 @@ h2 {overflow-wrap:anywhere}
 #days [aria-pressed=true] {background:#00725f;outline:2px solid currentColor}
 #calendarInfo {margin:6px 0}
 #monthControls {display:flex;gap:6px;flex-wrap:wrap}
+.workspace {width:auto;max-width:1500px;margin:22px auto;padding:0 18px}
+.workspace #board {min-width:0}
+.workspace #board article span {min-width:0}
+.workspace #board article input {width:125px}
+@media screen and (min-width:1000px) {
+  .workspace .layout {display:grid;grid-template-columns:340px minmax(0,1fr);gap:22px;align-items:start}
+  .workspace .side {position:sticky;top:12px;max-height:95vh;overflow:auto}
+  .workspace #controls {padding:12px;border-radius:10px;border:1px solid #8499aa}
+  .workspace .lanes {grid-template-columns:repeat(auto-fit,minmax(155px,1fr))}
+}

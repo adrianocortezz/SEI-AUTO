@@ -1,5 +1,12 @@
 # SEI-AUTO
 Ferramentas independentes para engenheiros e agentes públicos. Sem vínculo oficial com o SEI.
+Versão 5.0.1 · [Guia de indicadores e agenda / Reporting and calendar guide](docs/progressiva.md) · [Etapas / Milestones](specs/progressiva.md)
+
+## 5.0 · Área de trabalho / Workspace
+
+Em **Abrir em nova aba**, o Chrome inicia uma sessão isolada com exemplos. Salve a cópia v2 antes de sair do popup. Na aba, escolha **Arquivos JSON locais**, perfil workspace-v2 e importe a cópia. Para experimentar a agenda, use prazos-v1 e examples/quadro.json. Os botões percorrem meses com prazos. Escolher um dia substitui os filtros por uma busca exata. O Kanban só altera estados locais. O diagnóstico opcional RO fica no popup. Não há sincronização, envio a modelos ou gravação no SEI.
+
+**Abrir em nova aba** opens an independent example session. Save a v2 backup before leaving the popup and restore it in the new tab via workspace-v2. Try prazos-v1 with examples/quadro.json. The calendar skips empty months. Selecting a day replaces filters with an exact due-date search. The RO diagnostic is popup-only. Local synthetic data only, with no sync, model calls or writes to SEI.
 
 ## Instalação local (versão em desenvolvimento)
 
@@ -26,13 +33,13 @@ A importação aceita até 100.000 registros por padrão. Use `--max-registros 1
 ## English
 Independent offline deadline tracker for public administration. It classifies user-provided dates, not statutory deadlines. Contributions: see CONTRIBUTING.md. License: MIT.
 
-## V1 offline · MIT · assistência de IA / AI assistance (Codex)
+## Instalação offline / Offline installation · MIT · assistência de IA / AI assistance (Codex)
 
 Use somente dados sintéticos. Descompacte a distribuição e abra o terminal nessa pasta. Em ambiente virtual Python 3.10+ ativo, execute os comandos abaixo. Para o popup, extraia extension.zip em pasta própria e selecione **Carregar sem compactação** em chrome://extensions com modo de desenvolvedor. Em uma organização gerenciada, respeite a política local. Abra SEI-AUTO, selecione fixture-v4 ou fixture-v5 e importe o exemplo correspondente. A importação substitui o quadro e limpa favoritos e projetos. Fechar o popup apaga a sessão. Prazos usam dias corridos e referência explícita. A extensão não lê páginas do SEI.
 
 Use synthetic data only. Unzip the distribution and open a terminal there with a Python 3.10+ virtual environment activated. Run the commands below. Extract extension.zip separately and choose **Load unpacked** in chrome://extensions developer mode where permitted. Select the matching fixture profile and import the JSON example. Search by title, ID or project, toggle stars, compare text by line or check deadlines against an explicit reference date. Import resets the board. Closing the popup clears all state. These are synthetic profiles without live SEI access.
 
-    python -m pip install --no-index --no-deps sei_auto-4.9.0-py3-none-any.whl
+    python -m pip install --no-index --no-deps sei_auto-5.0.1-py3-none-any.whl
     sei-auto examples/prazos.csv --hoje 2026-12-01
     sei-auto-export n8n
     sei-auto-export gemini
@@ -74,9 +81,9 @@ Search up to 128 UTF-16 units across title, project and ID or across document na
 
     sei-auto examples/prazos.csv --quadro --hoje 2026-12-01 --alerta 7 > quadro.json
 
-Em **Importar JSON local**, escolha **prazos-v1** e abra o JSON gerado em UTF-8 ou o exemplo `examples/quadro.json`. Use um arquivo novo para a saída. O redirecionamento do shell substitui o conteúdo existente. Referência obrigatória, alerta de 0 a 365 dias, 1 a 1000 registros e IDs de até 64 unidades UTF-16. O quadro recalcula os prazos e usa “Sem estado” para o processo. Uma importação válida limpa o quadro anterior e seus documentos. Use apenas dados sintéticos.
+Em **Arquivos JSON locais**, escolha **prazos-v1** e abra o JSON gerado em UTF-8 ou o exemplo `examples/quadro.json`. Use um arquivo novo para a saída. O redirecionamento do shell substitui o conteúdo existente. Referência obrigatória, alerta de 0 a 365 dias, 1 a 1000 registros e IDs de até 64 unidades UTF-16. O quadro recalcula os prazos e usa “Sem estado” para o processo. Uma importação válida limpa o quadro anterior e seus documentos. Use apenas dados sintéticos.
 
-Select **prazos-v1** under **Importar JSON local** and choose the UTF-8 JSON output or the included example. Redirect to a new file to avoid overwriting existing data. Use an explicit reference, 0–365 warning days, 1–1000 synthetic rows and IDs of at most 64 UTF-16 units. The board recalculates deadlines and leaves the process state unknown. Successful imports reset the board and document index.
+Select **prazos-v1** under **Arquivos JSON locais** and choose the UTF-8 JSON output or the included example. Redirect to a new file to avoid overwriting existing data. Use an explicit reference, 0–365 warning days, 1–1000 synthetic rows and IDs of at most 64 UTF-16 units. The board recalculates deadlines and leaves the process state unknown. Successful imports reset the board and document index.
 
 ### Testes de navegador / Browser tests
 
@@ -142,3 +149,6 @@ A cópia workspace-v2 reúne quadro, documentos, preferências e até dez visõe
 
 ### 4.0.0 · Indicadores Python e MCP / Aggregate reports
 Baixe indicadores no painel. No PowerShell, execute `Get-Content -Raw examples/indicators.json | sei-auto-report`. O MCP aceita o mesmo objeto em sei_indicators. / Pipe the panel JSON to sei-auto-report or pass it as arguments to sei_indicators. Maximum 4096 bytes for CLI input or the complete MCP message. Null means unclassified.
+
+### 5.0.0 · Agenda mensal / Monthly calendar
+Os meses e contagens cobrem o quadro completo. Use Limpar filtros após escolher um dia. / The calendar covers the whole board. Clear filters to leave the selected date.

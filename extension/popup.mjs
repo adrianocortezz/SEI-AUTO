@@ -1,9 +1,5 @@
-import {schedule} from "./core.mjs";
-import {nextDue} from "./core.mjs";
-import {calendar} from "./core.mjs";
-import {referenceWeek} from "./core.mjs";
 import {preferences,sessionV2,restoreV2,validateView,viewFields} from "./session.mjs";
-import {guide,geminiPlan,n8nPlan,indicators} from "./core.mjs";
+import {schedule,nextDue,referenceWeek,calendar,guide,geminiPlan,n8nPlan,indicators} from "./core.mjs";
 import {compose} from "./core.mjs";
 import {Documents, Tasks, snapshot, snapshotLimit, restore} from "./session.mjs";
 let documents = new Documents();
@@ -675,3 +671,13 @@ el("days").onkeydown = event => {
   event.preventDefault();
   cells[moves[event.key]]?.focus();
 };
+el("desktop").onclick = () => window.open("popup.html#workspace","_blank","noopener,noreferrer");
+if (location.hash === "#workspace") {
+  document.body.classList.add("workspace");
+  el("launch").hidden = true;
+  if (el("ro-check")) el("ro-check").hidden = true;
+  el("overview").open = el("agenda").open = true;
+  document.title = "SEI-AUTO · Área de trabalho";
+  el("notice").textContent = "Sessão independente. Importe a cópia v2 em Arquivos JSON locais.";
+  renderAgenda();
+}

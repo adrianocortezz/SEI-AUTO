@@ -54,3 +54,7 @@ Versões minor cumulativas na primeira linha de ancestrais. Recuperar código in
 4.8.0 · Download date and count pairs without record identifiers · ℹ pass 36 Node · Ran 53 tests in 0.814s Python
 
 4.9.0 · Navigate deadline buttons by keyboard with Home End and arrows · ℹ pass 36 Node · Ran 53 tests in 0.873s Python
+
+5.0.1 · Chromium MV3 nos dois perfis e piloto RO simulado passaram. A validação inclui busca semanal, navegação por teclado, exportação de agenda e aba independente. Python 3.13 passou nos 53 testes. Nenhum teste no Windows do usuário ou no SEI real nesta etapa.
+
+5.0.1 · Integrate original workspace with all incremental reports and calendar changes · ℹ pass 36 Node · Ran 53 tests in 0.766s Python
