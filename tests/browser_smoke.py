@@ -154,8 +154,30 @@ def exercise(page):
     page.locator("#index button:text-is('Mover')").first.click()
     page.fill("#change", "Atas/Anual")
     page.click("#apply")
+    expect(page.locator("#printPacket")).to_be_disabled()
     page.locator("#index button:text-is('Vincular ao registro')").first.click()
     expect(page.locator("#processTree summary")).to_have_text(["Atas","Anual"])
+    page.click("#packet summary")
+    expect(page.locator("#packetList")).to_have_text("1. Ação")
+    page.click("#index button:text-is('Vincular ao registro')")
+    page.emulate_media(media="print")
+    packet = page.evaluate("""() => {
+      const original = window.print;
+      let result;
+      try {
+        window.print = () => {
+          const pages = document.querySelectorAll('#paper span');
+          result = [pages.length,pages[0].textContent,pages[1].textContent,getComputedStyle(pages[1]).breakBefore];
+        };
+        document.querySelector('#printPacket').click();
+        return result;
+      } finally { window.print = original; }
+    }""")
+    assert packet == [2,"Z · 1/2 · Ação\n\nUm","Z · 2/2 · B\n\nDois","page"]
+    expect(page.locator("#paper")).to_be_empty()
+    page.emulate_media(media="screen")
+    page.locator("#index button:text-is('Desvincular')").last.click()
+    page.click("#packet summary")
     page.click("#processTree button")
     assert page.input_value("#left") == "Um"
     page.select_option("#folders", "Atas")

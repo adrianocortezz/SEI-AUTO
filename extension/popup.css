@@ -78,3 +78,9 @@ h2 {overflow-wrap:anywhere}
   .workspace .lanes {grid-template-columns:repeat(auto-fit,minmax(155px,1fr))}
 }
 #board article {flex-wrap:wrap}
+#packetList {white-space:pre-wrap;overflow-wrap:anywhere}
+@media print {
+  #paper {white-space:pre-wrap;overflow-wrap:anywhere}
+  #paper > span {display:block}
+  #paper > span + span {break-before:page}
+}

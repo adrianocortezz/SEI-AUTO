@@ -100,6 +100,7 @@
 <label>Referência local <input id="recordRef" maxlength="400" autocomplete="off"></label>
 <button id="makeRef">Gerar referência</button><button id="goRef">Localizar registro</button><output id="refStatus" role="status"></output>
 <div aria-label="Árvore do registro"><h2>Árvore do registro selecionado</h2><div id="processTree"></div></div>
+<details id="packet"><summary>Conferir dossiê para impressão</summary><div id="packetList"></div><button id="printPacket">Imprimir vinculados / Salvar PDF</button><output id="packetStatus"></output></details>
 <details id="dynamic"><summary>Modelo com campos dinâmicos</summary>
 <p>{{id}} {{titulo}} {{estado}} {{projeto}} {{prazo}} {{marcador}}</p>
 <textarea id="pattern" maxlength="2048" aria-label="Modelo personalizado">{{id}} — {{titulo}}</textarea>

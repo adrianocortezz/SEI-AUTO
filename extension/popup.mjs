@@ -378,6 +378,7 @@ function renderTree() {
   const root = el("processTree");
   const row = rows.find(item => item.id === el("sourceRow").value);
   root.replaceChildren();
+  renderPacket(row);
   if (!row) return;
   const info = document.createElement("p");
   info.textContent = [row.title,states[row.state],row.due,row.marker].filter(Boolean).join(" · ");
@@ -819,3 +820,30 @@ function applyPattern(preview) {
 }
 el("previewPattern").onclick = () => applyPattern(true);
 el("insertPattern").onclick = () => applyPattern(false);
+
+function renderPacket(row) {
+  const entries = row ? documents.search("").filter(([name]) => documents.owner(name) === row.id) : [];
+  el("printPacket").disabled = !entries.length;
+  el("packetStatus").value = "";
+  el("packetList").textContent = entries.length ?
+    entries.map(([name],i) => (i+1) + ". " + name).join("\n") : "Sem documentos vinculados.";
+  return entries;
+}
+el("printPacket").onclick = () => {
+  const row = rows.find(item => item.id === el("sourceRow").value);
+  const entries = renderPacket(row);
+  if (!entries.length) return;
+  const paper = el("paper");
+  paper.replaceChildren(...entries.map(([name,text],i) => {
+    const sheet = document.createElement("span");
+    sheet.textContent = row.id + " · " + (i+1) + "/" + entries.length + " · " + name + "\n\n" + text;
+    return sheet;
+  }));
+  try {
+    window.print();
+  } catch {
+    el("packetStatus").value = "Impressão indisponível.";
+  } finally {
+    paper.replaceChildren();
+  }
+};
