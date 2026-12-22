@@ -431,3 +431,12 @@ test("S55 marker inclusion and exclusion", () => {
   assert.deepEqual(board(rows,"marcador:URGENTE titulo:a","",new Set(),false).active,[rows[0]]);
   assert.deepEqual(board(rows,"-marcador:urgente","",new Set(),false).active,[rows[1]]);
 });
+
+import {expandDraft} from "../extension/core.mjs";
+test("E56 literal one-pass fields and limits", () => {
+  const row = {id:"A",title:"{{id}} $& <i>",state:"active"};
+  assert.equal(expandDraft("{{titulo}} {{id}} {{prazo}}",row),"{{id}} $& <i> A A definir");
+  for (const invalid of ["{{constructor}}","{{id","}}","{{}}"," ".repeat(10)])
+    assert.throws(()=>expandDraft(invalid,row));
+  assert.throws(()=>expandDraft("{{titulo}}".repeat(40),{...row,title:"X".repeat(256)}));
+});

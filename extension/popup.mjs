@@ -1,6 +1,6 @@
 import {markers,preferences,sessionV2,restoreV2,validateView,viewFields} from "./session.mjs";
 import {schedule,nextDue,referenceWeek,calendar,guide,geminiPlan,n8nPlan,indicators} from "./core.mjs";
-import {compose,compareAssignments} from "./core.mjs";
+import {compose,compareAssignments,expandDraft} from "./core.mjs";
 import {Documents, Tasks, snapshot, snapshotLimit, restore} from "./session.mjs";
 let documents = new Documents();
 import {dashboard, readBoard, normalize, board, states, deadline, differences, dueLabels, pageOf} from "./core.mjs";
@@ -457,6 +457,8 @@ function renderIndex() {
 }
 
 function resetIndex(index = new Documents()) {
+  el("pattern").value = el("pattern").defaultValue;
+  el("patternStatus").value = "";
   documents = index;
   el("folders").value = "";
   for (const id of ["path","name","text","search","left","right","message"]) el(id).value = "";
@@ -792,3 +794,28 @@ el("goRef").onclick = () => {
   el("refStatus").value = "Registro localizado.";
   el("sourceRow").focus();
 };
+
+function applyPattern(preview) {
+  const status = el("patternStatus");
+  try {
+    const row = rows.find(item => item.id === el("sourceRow").value);
+    const fragment = expandDraft(el("pattern").value,row);
+    if (preview) {
+      el("right").value = fragment;
+      el("diff").textContent = "";
+      status.value = "Prévia enviada ao campo Revisão.";
+      el("right").focus();
+      return;
+    }
+    const field = el("text");
+    if (field.value.length + fragment.length - (field.selectionEnd - field.selectionStart) > 8192)
+      throw Error("LIMIT");
+    field.setRangeText(fragment,field.selectionStart,field.selectionEnd,"end");
+    field.focus();
+    status.value = "Modelo inserido. Confira o rascunho.";
+  } catch {
+    status.value = "Confira o registro, os campos e o limite de 8192 caracteres.";
+  }
+}
+el("previewPattern").onclick = () => applyPattern(true);
+el("insertPattern").onclick = () => applyPattern(false);

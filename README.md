@@ -1,7 +1,13 @@
 # SEI-AUTO
 Ferramentas independentes para engenheiros e agentes públicos. Sem vínculo oficial com o SEI.
-Versão 5.5.0 · [Guia de indicadores e agenda / Reporting and calendar guide](docs/progressiva.md) · [Etapas / Milestones](specs/progressiva.md)
+Versão 5.6.0 · [Guia de indicadores e agenda / Reporting and calendar guide](docs/progressiva.md) · [Etapas / Milestones](specs/progressiva.md)
 [5.1 · Contagem local de recebidos e gerados / Local grid counts](pilot/README.md)
+## 5.6 · Campos dinâmicos / Dynamic fields
+
+Em Documentos, escolha o registro e abra Modelo com campos dinâmicos. Prévia substitui Revisão. Inserir usa o cursor do rascunho. O modelo é descartado ao importar ou fechar.
+
+Select a record and open the dynamic template in Documents. Preview replaces the revision field. Insert uses the draft cursor. Importing or closing clears the template.
+
 ## 5.5 · Referências locais / Local references
 
 Em Documentos, gere e copie a referência. Cole no mesmo campo e escolha Localizar registro na mesma base sintética. Na busca, combine marcador:urgente com -titulo:minuta.
@@ -64,7 +70,7 @@ Use somente dados sintéticos. Descompacte a distribuição e abra o terminal ne
 
 Use synthetic data only. Unzip the distribution and open a terminal there with a Python 3.10+ virtual environment activated. Run the commands below. Extract extension.zip separately and choose **Load unpacked** in chrome://extensions developer mode where permitted. Select the matching fixture profile and import the JSON example. Search by title, ID or project, toggle stars, compare text by line or check deadlines against an explicit reference date. Import resets the board. Closing the popup clears all state. These are synthetic profiles without live SEI access.
 
-    python -m pip install --no-index --no-deps sei_auto-5.5.0-py3-none-any.whl
+    python -m pip install --no-index --no-deps sei_auto-5.6.0-py3-none-any.whl
     sei-auto examples/prazos.csv --hoje 2026-12-01
     sei-auto-export n8n
     sei-auto-export gemini

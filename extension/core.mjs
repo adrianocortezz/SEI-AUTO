@@ -328,3 +328,18 @@ export function compareAssignments(previous, data) {
   }
   return {current, added};
 }
+
+export function expandDraft(template,row) {
+  if (!row || !template.trim() || template.length > 2048) throw Error("TEMPLATE");
+  const fields = new Map([
+    ["id",row.id],["titulo",row.title],["estado",states[row.state]],
+    ["projeto",row.project || "Sem projeto"],["prazo",row.due || "A definir"],
+    ["marcador",row.marker || "Sem marcador"]
+  ]);
+  const output = template.replace(/\{\{([^{}]*)\}\}|\{\{|\}\}/gu, (_,key) => {
+    if (!fields.has(key)) throw Error("FIELD");
+    return fields.get(key);
+  });
+  if (output.length > 8192) throw Error("LIMIT");
+  return output;
+}

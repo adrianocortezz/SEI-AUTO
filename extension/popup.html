@@ -100,6 +100,11 @@
 <label>Referência local <input id="recordRef" maxlength="400" autocomplete="off"></label>
 <button id="makeRef">Gerar referência</button><button id="goRef">Localizar registro</button><output id="refStatus" role="status"></output>
 <div aria-label="Árvore do registro"><h2>Árvore do registro selecionado</h2><div id="processTree"></div></div>
+<details id="dynamic"><summary>Modelo com campos dinâmicos</summary>
+<p>{{id}} {{titulo}} {{estado}} {{projeto}} {{prazo}} {{marcador}}</p>
+<textarea id="pattern" maxlength="2048" aria-label="Modelo personalizado">{{id}} — {{titulo}}</textarea>
+<button id="previewPattern">Prévia no campo Revisão</button><button id="insertPattern">Inserir modelo no rascunho</button>
+<output role="status" id="patternStatus"></output></details>
 <textarea id="text" maxlength="8192" placeholder="Texto sintético" aria-label="Conteúdo"></textarea>
 <button id="print">Imprimir rascunho / Salvar PDF</button>
 <button id="save">Indexar</button><output id="message"></output>
