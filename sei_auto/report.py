@@ -61,16 +61,27 @@ def emit(result, mode):
         print(json.dumps(result))
 
 
+def percentages(result):
+    total = result["records"]
+    return {key: round(100 * n / total, 2) if total and n is not None else None
+            for key, n in result.items() if key != "records"}
+
+
 def main():
     import argparse
     from .mcp import decode
     parser = argparse.ArgumentParser(prog="sei-auto-report", allow_abbrev=False)
     parser.add_argument("--formato", choices=("json", "texto", "csv"), default="json")
+    parser.add_argument("--percentuais", action="store_true", help="Base: todos os registros")
     args = parser.parse_args()
     try:
         result = summarize(decode(sys.stdin.buffer.read(4097)))
     except ValueError:
         print("INVALID_REPORT", file=sys.stderr)
         return 2
+    if args.percentuais:
+        values = percentages(result)
+        LABELS.update({key + "_pct": LABELS[key] + " (%)" for key in values})
+        result.update({key + "_pct": value for key, value in values.items()})
     emit(result, args.formato)
     return 0

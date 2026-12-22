@@ -28,3 +28,8 @@ class ReportCLI(unittest.TestCase):
         rows = list(csv.DictReader(self.cli("--formato", "csv").stdout.decode().splitlines()))
         self.assertEqual(len(rows), 1)
         self.assertEqual(rows[0]["overdue_or_due"], "2")
+
+    def test_percentages(self):
+        from sei_auto.report import percentages
+        self.assertEqual(json.loads(self.cli("--percentuais").stdout)["favorites_pct"], 20)
+        self.assertIsNone(percentages({"records": 0, "undated": 0})["undated"])

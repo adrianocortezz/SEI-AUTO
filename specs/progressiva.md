@@ -28,3 +28,5 @@ Versões minor cumulativas na primeira linha de ancestrais. Recuperar código in
 3.5.0 · Add Portuguese text report and explicit missing-data labels · ℹ pass 30 Node · Ran 49 tests in 0.642s Python
 
 3.6.0 · Export spreadsheet-ready CSV with stable headers · ℹ pass 30 Node · Ran 50 tests in 0.698s Python
+
+3.7.0 · Add coverage percentages with an explicit record denominator · ℹ pass 30 Node · Ran 51 tests in 0.779s Python
