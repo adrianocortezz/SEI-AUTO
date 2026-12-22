@@ -664,3 +664,14 @@ el("month").onchange = renderAgenda;
 el("earlier").onclick = () => { el("month").selectedIndex--; renderAgenda(); };
 el("later").onclick = () => { el("month").selectedIndex++; renderAgenda(); };
 el("showAll").onclick = () => applyQuery("");
+
+el("days").onkeydown = event => {
+  if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+  const cells = [...el("days").querySelectorAll("button:enabled")];
+  const index = cells.indexOf(event.target);
+  if (index < 0) return;
+  const moves = {ArrowLeft:index-1,ArrowRight:index+1,Home:0,End:cells.length-1};
+  if (!Object.hasOwn(moves,event.key)) return;
+  event.preventDefault();
+  cells[moves[event.key]]?.focus();
+};

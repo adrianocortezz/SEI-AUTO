@@ -270,6 +270,16 @@ def exercise(page):
     expect(page.locator("#calendarInfo")).to_contain_text("1 vencimento")
     page.click("#later")
     expect(page.locator("#calendarInfo")).to_contain_text("3 vencimentos")
+    dates = page.locator("#days button:enabled")
+    dates.first.press("ArrowRight")
+    expect(dates.nth(1)).to_be_focused()
+    dates.nth(1).press("End")
+    expect(dates.last).to_be_focused()
+    page.click("#nextDue")
+    expect(page.locator("#query")).to_have_value("data:2026-12-01")
+    with page.expect_download() as exported:
+        page.click("#exportSchedule")
+    assert len(json.loads(exported.value.path().read_bytes())["days"]) == 4
     page.locator("#days button:enabled").first.click()
     expect(page.locator("article")).to_have_count(1)
     page.click("#week")

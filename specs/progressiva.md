@@ -52,3 +52,5 @@ Versões minor cumulativas na primeira linha de ancestrais. Recuperar código in
 4.7.0 · Jump to the first due date on or after the reference · ℹ pass 35 Node · Ran 53 tests in 0.867s Python
 
 4.8.0 · Download date and count pairs without record identifiers · ℹ pass 36 Node · Ran 53 tests in 0.814s Python
+
+4.9.0 · Navigate deadline buttons by keyboard with Home End and arrows · ℹ pass 36 Node · Ran 53 tests in 0.873s Python
