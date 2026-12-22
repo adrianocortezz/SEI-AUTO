@@ -1,6 +1,6 @@
 import {markers,preferences,sessionV2,restoreV2,validateView,viewFields} from "./session.mjs";
 import {schedule,nextDue,referenceWeek,calendar,guide,geminiPlan,n8nPlan,indicators} from "./core.mjs";
-import {compose} from "./core.mjs";
+import {compose,compareAssignments} from "./core.mjs";
 import {Documents, Tasks, snapshot, snapshotLimit, restore} from "./session.mjs";
 let documents = new Documents();
 import {dashboard, readBoard, normalize, board, states, deadline, differences, dueLabels, pageOf} from "./core.mjs";
@@ -696,3 +696,30 @@ if (location.hash === "#workspace") {
   el("notice").textContent = "Sessão independente. Importe a cópia v2 em Arquivos JSON locais.";
   renderAgenda();
 }
+
+let assignmentReference = null;
+const assignmentFile = el("assignmentFile");
+const assignmentStatus = el("assignmentStatus");
+el("clearAssignments").onclick = () => {
+  assignmentReference = null;
+  assignmentFile.value = "";
+  assignmentStatus.value = "Referência descartada.";
+};
+el("compareAssignments").onclick = async () => {
+  const controls = [assignmentFile, el("compareAssignments"), el("clearAssignments")];
+  controls.forEach(control => control.disabled = true);
+  try {
+    const file = assignmentFile.files[0];
+    if (!file || file.size > 131072) throw Error();
+    const text = new TextDecoder("utf-8",{fatal:true}).decode(await file.arrayBuffer());
+    const {current, added} = compareAssignments(assignmentReference, JSON.parse(text));
+    const message = assignmentReference ? "Novas atribuições · " + added : "Referência criada";
+    assignmentReference = current;
+    assignmentStatus.value = message + " · Total atual · " + current.size;
+  } catch {
+    assignmentStatus.value = "Lista inválida ou acima de 128 KiB. Referência preservada.";
+  } finally {
+    assignmentFile.value = "";
+    controls.forEach(control => control.disabled = false);
+  }
+};

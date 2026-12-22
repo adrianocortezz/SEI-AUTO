@@ -314,3 +314,17 @@ export function schedule(months) {
   return {schema:"sei-auto.schedule.v1",days:[...months.values()].flatMap(dates =>
     [...dates].map(([date,count]) => ({date,count})))};
 }
+
+export function compareAssignments(previous, data) {
+  if (data?.schema !== "sei-auto.assignments.v1" || Object.keys(data).length !== 2 ||
+      !Array.isArray(data.ids) || data.ids.length > 1000) throw Error("ASSIGNMENTS");
+  const current = new Set();
+  let added = 0;
+  for (const id of data.ids) {
+    if (typeof id !== "string" || !/^[A-Za-z0-9._/-]{1,64}$/.test(id) ||
+        current.has(id)) throw Error("ASSIGNMENTS");
+    current.add(id);
+    if (previous && !previous.has(id)) added++;
+  }
+  return {current, added};
+}

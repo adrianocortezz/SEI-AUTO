@@ -15,6 +15,19 @@ from playwright.sync_api import expect, sync_playwright
 
 def exercise(page):
     page.locator("article").first.wait_for()
+    page.click("#assignments summary")
+    for path, message in [
+        ("examples/atribuicoes1.json", "Referência criada"),
+        ("examples/v5.json", "Lista inválida"),
+        ("examples/atribuicoes2.json", "Novas atribuições · 1"),
+        ("examples/atribuicoes2.json", "Novas atribuições · 0"),
+    ]:
+        page.set_input_files("#assignmentFile", path)
+        page.click("#compareAssignments")
+        expect(page.locator("#assignmentStatus")).to_contain_text(message)
+    page.click("#clearAssignments")
+    expect(page.locator("#assignmentStatus")).to_have_text("Referência descartada.")
+    page.click("#assignments summary")
     page.get_by_label("Marcador A1", exact=True).select_option("Urgente")
     page.select_option("#group", "marker")
     expect(page.locator("#board h2").first).to_have_text("Urgente · 1")
@@ -31,7 +44,7 @@ def exercise(page):
     page.select_option('[data-state="closed"] select', "active")
     expect(page.locator('[data-state="active"] article')).to_have_count(1)
     page.select_option("#group", "state")
-    page.locator("summary").first.click()
+    page.click("#files > summary")
     for n in (4, 5):
         page.select_option("#profile", f"fixture-v{n}")
         page.set_input_files("#file", f"examples/v{n}.json")

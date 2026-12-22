@@ -399,3 +399,17 @@ test("G52 marker groups precede paging and survive backup", () => {
   saved.rows[0].marker = "constructor";
   assert.throws(()=>restore(saved),/ROW/);
 });
+
+import {compareAssignments} from "../extension/core.mjs";
+test("A53 compare complete snapshots without mutating the reference", () => {
+  const list = ids => ({schema:"sei-auto.assignments.v1",ids});
+  const first = compareAssignments(null,list(["A","B"]));
+  assert.equal(first.added,0);
+  assert.equal(compareAssignments(first.current,list(["B","A"])).added,0);
+  for (const ids of [["A","A"],[null],[" "],["x".repeat(65)],Array.from({length:1001},(_,i)=>String(i))])
+    assert.throws(()=>compareAssignments(first.current,list(ids)));
+  const next = compareAssignments(first.current,list(["C","B"]));
+  assert.equal(next.added,1);
+  assert.equal(compareAssignments(next.current,list(["A","B"])).added,1);
+  assert.deepEqual([...first.current],["A","B"]);
+});

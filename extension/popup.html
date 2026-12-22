@@ -9,6 +9,12 @@
 <p>Salve a cópia v2 antes de abrir. O popup fecha e a nova aba começa com exemplos.</p></div>
 <label>Tema <select id="theme"><option value="auto">Automático</option><option value="light">Claro</option><option value="dark">Escuro</option></select></label>
 <p>Somente dados sintéticos · A sessão é descartada ao fechar.</p>
+<details id="assignments"><summary>Avisos de atribuição local</summary>
+<p>Compare listas sintéticas completas da mesma unidade e pessoa. A primeira cria a referência. Fechar a tela descarta a referência.</p>
+<input type="file" id="assignmentFile" accept=".json" aria-label="Lista de atribuições">
+<button id="compareAssignments">Ler lista</button>
+<button id="clearAssignments">Limpar referência</button>
+<output role="status" id="assignmentStatus"></output></details>
 <details id="files"><summary>Arquivos JSON locais</summary>
 <select id="profile" aria-label="Perfil"><option>fixture-v4</option><option>fixture-v5</option><option>prazos-v1</option><option>workspace-v1</option><option>workspace-v2</option></select>
 <p>Para arquivos da CLI com --quadro, escolha prazos-v1. Escolha workspace-v1 ou workspace-v2 conforme a cópia (24 MiB). Outros perfis (1 MiB) limpam documentos. Importar substitui a sessão atual.</p>
