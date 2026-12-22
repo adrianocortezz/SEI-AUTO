@@ -285,3 +285,12 @@ test("P24 insertion, deletion and bounded alignment", () => {
   assert.match(differences("a\n".repeat(1000),"b\n".repeat(1000))[0],/posição/);
   assert.deepEqual(differences("\n".repeat(1000),"\n".repeat(1000)),[]);
 });
+import {guide,geminiPlan} from "../extension/core.mjs";
+test("G25 deterministic priority and aggregate-only Gemini input", () => {
+  const summary = dashboard([{id:"PRIVATE",title:"PRIVATE",due:"2026-01-01"}],new Set(),"2026-01-02",7);
+  summary.counts.secret = "PRIVATE";
+  assert.match(guide(summary),/atrasados/);
+  assert.ok(!JSON.stringify(geminiPlan(summary)).includes("PRIVATE"));
+  summary.counts.all = "PRIVATE";
+  assert.throws(() => geminiPlan(summary));
+});

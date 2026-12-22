@@ -1,3 +1,4 @@
+import {guide,geminiPlan} from "./core.mjs";
 import {compose} from "./core.mjs";
 import {Documents, Tasks, snapshot, snapshotLimit, restore} from "./session.mjs";
 let documents = new Documents();
@@ -89,7 +90,10 @@ for (const [key,label] of Object.entries(metricLabels)) {
 
 function updateDashboard() {
   const valid = el("reference").validity.valid && el("warning").validity.valid;
-  const {counts,tasks,done} = dashboard(rows,stars,valid ? el("reference").value : "",el("warning").valueAsNumber);
+  const summary = dashboard(rows,stars,valid ? el("reference").value : "",el("warning").valueAsNumber);
+  const {counts,tasks,done} = summary;
+  el("advice").value = guide(summary);
+  el("plan").textContent = JSON.stringify(geminiPlan(summary),null,2);
   for (const [key,count] of Object.entries(counts)) {
     const node = el("metric-" + key);
     node.disabled = count === null;

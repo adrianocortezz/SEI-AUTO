@@ -210,3 +210,31 @@ export function compose(kind,row) {
   if (kind === "note") return "Referência: " + header + "\nAssunto: " + project + "\nEncaminhamento: ";
   throw Error("TEMPLATE");
 }
+
+export function indicators(summary) {
+  const data = {};
+  for (const key of ["all","only","pending","sem_data","atrasado","vence_hoje","proximo","em_dia"]) {
+    const n = summary.counts[key];
+    if (n !== null && (!Number.isInteger(n) || n < 0 || n > 1000)) throw Error("COUNT");
+    data[key] = n;
+  }
+  return data;
+}
+
+export function guide(summary) {
+  const counts = indicators(summary);
+  if (!counts.all) return "Importe registros sintéticos para começar.";
+  if (counts.atrasado === null) return "Defina a referência e o alerta do quadro.";
+  if (counts.atrasado) return "Revise primeiro os prazos atrasados. Confira o estado de cada registro.";
+  if (counts.vence_hoje) return "Confira os vencimentos na data de referência.";
+  if (counts.proximo) return "Planeje as entregas na janela de alerta.";
+  if (counts.pending) return "Revise as demandas abertas.";
+  if (counts.sem_data) return "Confira quais registros sem data precisam de prazo.";
+  return "Nenhum alerta de prazo ou demanda aberta.";
+}
+
+export function geminiPlan(summary) {
+  const text = "Sugira prioridades para este quadro sintético. Valores nulos indicam ausência de classificação. " +
+    JSON.stringify(indicators(summary));
+  return {contents:[{role:"user",parts:[{text}]}]};
+}
