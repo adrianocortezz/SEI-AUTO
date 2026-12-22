@@ -51,6 +51,7 @@
 <div id="days"></div></details>
 </div><div class="work"><div id="controls">
 <input id="query" maxlength="128" aria-label="Busca" placeholder="Título, ID ou projeto">
+<p>Use marcador:urgente ou -marcador:revisar para incluir ou excluir marcadores.</p>
 <select id="filter" aria-label="Estado"><option value="">Todos</option></select>
 <label><input type="checkbox" id="only"> Favoritos</label>
 <label><input type="checkbox" id="pending"> Com demandas abertas</label>
@@ -96,6 +97,8 @@
 <div><label>Registro <select id="sourceRow"></select></label>
 <select id="model" aria-label="Modelo"><option value="summary">Resumo</option><option value="review">Lista de revisão</option><option value="note">Encaminhamento</option></select>
 <button id="insert">Inserir no cursor</button></div>
+<label>Referência local <input id="recordRef" maxlength="400" autocomplete="off"></label>
+<button id="makeRef">Gerar referência</button><button id="goRef">Localizar registro</button><output id="refStatus" role="status"></output>
 <div aria-label="Árvore do registro"><h2>Árvore do registro selecionado</h2><div id="processTree"></div></div>
 <textarea id="text" maxlength="8192" placeholder="Texto sintético" aria-label="Conteúdo"></textarea>
 <button id="print">Imprimir rascunho / Salvar PDF</button>

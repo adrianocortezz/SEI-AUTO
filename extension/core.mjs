@@ -51,14 +51,14 @@ export function board(rows, query, filter, favorites, only, reference = "") {
       if (!reference || !days || Number(days) > 365 || !Number(days)) return {invalid:true};
       return {exclude, days:Number(days), start:day(reference)};
     }
-    const parts = /^(id|titulo|projeto|estado):(.+)$/u.exec(word);
+    const parts = /^(id|titulo|projeto|estado|marcador):(.+)$/u.exec(word);
     return {exclude, field:parts?.[1], value:parts?.[2] ?? word};
   });
   const groups = Object.fromEntries(Object.keys(states).map(key => [key, []]));
   for (const item of rows) {
     if (filter && item.state !== filter || only && !favorites.has(item.id)) continue;
     const fields = {titulo:fold(item.title), id:fold(item.id), projeto:fold(item.project || ""),
-      estado:fold(states[item.state] || "")};
+       marcador:fold(item.marker || ""), estado:fold(states[item.state] || "")};
     if (terms.every(({exclude,field,value,days,start,invalid,date,range}) => {
       if (invalid) return false;
       if (range) return Boolean(item.due && item.due >= range[0] && item.due <= range[1]) !== exclude;

@@ -15,6 +15,16 @@ from playwright.sync_api import expect, sync_playwright
 
 def exercise(page):
     page.locator("article").first.wait_for()
+    page.click("#documents > summary")
+    page.click("#makeRef")
+    page.select_option("#sourceRow", "B2")
+    page.click("#goRef")
+    expect(page.locator("#sourceRow")).to_have_value("A1")
+    page.fill("#recordRef", "https://example.invalid")
+    page.click("#goRef")
+    expect(page.locator("#refStatus")).to_contain_text("não encontrada")
+    expect(page.locator("#sourceRow")).to_have_value("A1")
+    page.click("#documents > summary")
     page.click("#assignments summary")
     for path, message in [
         ("examples/atribuicoes1.json", "Referência criada"),

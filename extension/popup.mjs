@@ -549,6 +549,8 @@ function kanban(container, buckets) {
 }
 
 function populateSources() {
+  el("recordRef").value = el("refStatus").value = "";
+  el("makeRef").disabled = !rows.length;
   el("sourceRow").replaceChildren(...rows.map(row => new Option(row.id,row.id)));
   el("insert").disabled = !rows.length;
 }
@@ -769,4 +771,24 @@ el("compareAssignments").onclick = async () => {
     assignmentFile.value = "";
     controls.forEach(control => control.disabled = false);
   }
+};
+
+el("makeRef").onclick = () => {
+  const id = el("sourceRow").value;
+  if (!id) return;
+  el("recordRef").value = "local:" + JSON.stringify(id);
+  el("recordRef").select();
+  el("refStatus").value = "Copie a referência para usar nesta mesma base.";
+};
+el("goRef").onclick = () => {
+  const ref = el("recordRef").value;
+  const row = rows.find(item => "local:" + JSON.stringify(item.id) === ref);
+  if (!row) {
+    el("refStatus").value = "Referência não encontrada nesta base.";
+    return;
+  }
+  el("sourceRow").value = row.id;
+  renderIndex();
+  el("refStatus").value = "Registro localizado.";
+  el("sourceRow").focus();
 };

@@ -425,3 +425,9 @@ test("T54 links survive backup and reject missing records", () => {
   docs.remove("A");
   assert.equal(docs.owner("A"),undefined);
 });
+
+test("S55 marker inclusion and exclusion", () => {
+  const rows = [{id:"X",title:"A",state:"active",marker:"Urgente"},{id:"Y",title:"A",state:"active"}];
+  assert.deepEqual(board(rows,"marcador:URGENTE titulo:a","",new Set(),false).active,[rows[0]]);
+  assert.deepEqual(board(rows,"-marcador:urgente","",new Set(),false).active,[rows[1]]);
+});
