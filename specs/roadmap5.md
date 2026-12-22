@@ -1,0 +1,18 @@
+# SEI-AUTO 2.2–5.0 · MIT · AI-assisted Codex
+Fontes comportamentais F01–F06 do inventário e histórico S2. Implementação original sobre código MIT interno. Só dados sintéticos. Nada de operações institucionais, credenciais ou integrações remotas.
+## Contratos e critérios
+| ID | Marco | Aceitação local |
+|---|---|---|
+| K22 | 2.2 | Kanban com quatro estados por página, arraste interno e alternativa acessível. Preservar dados ao mover. |
+| E23 | 2.3 | Modelos de texto com campos do registro, inserção no cursor, sem interpretar HTML. |
+| P24 | 2.4 | Impressão de texto para PDF pelo navegador e comparação alinhada de linhas com limite de memória. |
+| G25 | 2.5 | Recomendações determinísticas e preparação Gemini apenas com totais, nenhuma chamada de IA. |
+| N26 | 2.6 | Plano n8n por categoria de prazo em JSON sem identificadores, sem execução externa. |
+| A27 | 2.7 | Adaptadores sintéticos v4/v5 com projeto e prazo opcionais validados. |
+| B28 | 2.8 | Alteração de estado em lote com confirmação e desfazer. |
+| V29 | 2.9 | Preferências portáveis, importação validada sem dados de processos. |
+| W30 | 3.0 | Novo formato de sessão com preferências e visões nomeadas. Ler v1, manter exportação compatível. |
+| R40 | 4.0 | Relatório offline com contrato de indicadores compartilhado entre extensão, Python e ferramenta MCP local. |
+| D50 | 5.0 | Área de trabalho em aba própria com agenda, navegação de prazos e transferência por arquivo entre sessões isoladas. |
+## Decisões e matriz de testes
+Versões principais correspondem a novos contratos de sessão, interoperabilidade e superfície de trabalho. Preservar o popup e os formatos anteriores. Sem ampliação de permissões. Verificar cabeçalhos e validação com Node/Python, interações com Chromium descartável, distribuir cada commit e verificar CI final. Manter pacotes locais, sem releases. Windows, IA externa e homologação real adiados.
