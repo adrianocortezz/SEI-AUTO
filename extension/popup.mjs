@@ -117,6 +117,7 @@ function updateDashboard() {
 function updatePage(groups) {
   el("week").disabled = !el("reference").value || !el("reference").validity.valid;
   updateDashboard();
+  renderAgenda();
   const valid = el("reference").validity.valid && el("warning").validity.valid;
   const reference = valid ? el("reference").value : "";
   el("hint").value = !valid ? "Confira a data e o alerta inteiro de 0 a 365 dias." :
@@ -261,6 +262,7 @@ el("load").onclick = async () => {
     const imported = profile === "workspace-v2" ? restoreV2(data) : workspace ? restore(data) : readBoard(profile,data);
     clearUndo();
     rows = imported.rows;
+    el("month").replaceChildren();
     populateSources();
     el("group").value = "state";
     el("sort").value = "due";
@@ -604,3 +606,33 @@ function applyQuery(query) {
   el("query").focus();
 }
 el("week").onclick = () => applyQuery(referenceWeek(el("reference").value));
+
+function renderAgenda() {
+  if (!el("agenda").open) return;
+  const months = calendar(rows);
+  const select = el("month");
+  const chosen = select.value;
+  const ref = el("reference").value.slice(0,7);
+  const options = Array.from(months.keys(), key => new Option(key.slice(5) + "/" + key.slice(0,4),key));
+  select.replaceChildren(...options);
+  if (months.has(chosen)) select.value = chosen;
+  else if (months.has(ref)) select.value = ref;
+  el("earlier").disabled = select.selectedIndex <= 0;
+  el("later").disabled = select.selectedIndex >= months.size - 1;
+  select.disabled = months.size === 0;
+  const grid = el("days");
+  grid.replaceChildren();
+  const dates = months.get(select.value);
+  if (!dates) {
+    el("calendarInfo").value = "Nenhum prazo salvo. Informe um vencimento no quadro.";
+    return;
+  }
+  const total = [...dates.values()].reduce((a,b) => a+b,0);
+  el("calendarInfo").value = total + (total === 1 ? " vencimento" : " vencimentos") + " · " + dates.size + (dates.size === 1 ? " dia com prazo" : " dias com prazo");
+  grid.textContent = [...dates].map(([date,n]) => date + " · " + n).join(" | ");
+}
+el("agenda").ontoggle = renderAgenda;
+el("month").onchange = renderAgenda;
+el("earlier").onclick = () => { el("month").selectedIndex--; renderAgenda(); };
+el("later").onclick = () => { el("month").selectedIndex++; renderAgenda(); };
+el("showAll").onclick = () => applyQuery("");

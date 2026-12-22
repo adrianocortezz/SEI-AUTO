@@ -264,6 +264,12 @@ def exercise(page):
     page.set_input_files("#file", "examples/quadro.json")
     page.click("#load")
     page.get_by_text("4 registros importados").wait_for()
+    page.click("#agenda summary")
+    expect(page.locator("#month")).to_have_value("2026-12")
+    page.click("#earlier")
+    expect(page.locator("#calendarInfo")).to_contain_text("1 vencimento")
+    page.click("#later")
+    expect(page.locator("#calendarInfo")).to_contain_text("3 vencimentos")
     assert page.input_value("#reference") == "2026-12-01"
     assert page.locator(".due output").all_inner_texts() == ["Atrasado", "Vence hoje", "Próximo", "Em dia"]
     page.select_option("#urgency", "atrasado")

@@ -44,3 +44,5 @@ Versões minor cumulativas na primeira linha de ancestrais. Recuperar código in
 4.3.0 · Select reference week from Monday through Sunday · ℹ pass 33 Node · Ran 53 tests in 0.942s Python
 
 4.4.0 · Show monthly workload across all result pages · ℹ pass 34 Node · Ran 53 tests in 0.876s Python
+
+4.5.0 · Navigate populated months and inspect daily totals · ℹ pass 34 Node · Ran 53 tests in 0.822s Python

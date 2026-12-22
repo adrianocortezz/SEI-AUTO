@@ -30,6 +30,15 @@
 <details id="automation"><summary>Alertas n8n · sem envio</summary><pre id="actions"></pre>
 <button id="saveActions">Baixar itens n8n</button></details>
 </details>
+<details id="agenda"><summary>Agenda de vencimentos</summary>
+<p>Quadro completo · selecione uma data para substituir os filtros.</p>
+<div id="monthControls">
+<button id="earlier" aria-label="Mês anterior com prazos">‹</button>
+<select id="month" aria-label="Mês com prazos"></select>
+<button id="later" aria-label="Próximo mês com prazos">›</button>
+<button id="showAll">Limpar filtros</button></div>
+<output id="calendarInfo"></output>
+<div id="days"></div></details>
 <input id="query" maxlength="128" aria-label="Busca" placeholder="Título, ID ou projeto">
 <select id="filter" aria-label="Estado"><option value="">Todos</option></select>
 <label><input type="checkbox" id="only"> Favoritos</label>
