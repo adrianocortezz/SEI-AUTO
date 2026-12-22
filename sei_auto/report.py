@@ -48,6 +48,12 @@ LABELS = {"records": "Registros", "favorites": "Favoritos", "with_open_tasks": "
 
 
 def emit(result, mode):
+    if mode == "csv":
+        import csv
+        writer = csv.DictWriter(sys.stdout, fieldnames=list(result), lineterminator="\n")
+        writer.writeheader()
+        writer.writerow(result)
+        return
     if mode == "texto":
         for key, value in result.items():
             print(f"{LABELS[key]}: {value if value is not None else 'indisponível'}")
@@ -59,7 +65,7 @@ def main():
     import argparse
     from .mcp import decode
     parser = argparse.ArgumentParser(prog="sei-auto-report", allow_abbrev=False)
-    parser.add_argument("--formato", choices=("json", "texto"), default="json")
+    parser.add_argument("--formato", choices=("json", "texto", "csv"), default="json")
     args = parser.parse_args()
     try:
         result = summarize(decode(sys.stdin.buffer.read(4097)))

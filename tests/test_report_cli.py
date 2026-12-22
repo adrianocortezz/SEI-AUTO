@@ -22,3 +22,9 @@ class ReportCLI(unittest.TestCase):
 
     def test_text(self):
         self.assertIn(b"Registros: 5", self.cli("--formato", "texto").stdout)
+
+    def test_csv(self):
+        import csv
+        rows = list(csv.DictReader(self.cli("--formato", "csv").stdout.decode().splitlines()))
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0]["overdue_or_due"], "2")
