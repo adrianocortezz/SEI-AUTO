@@ -1,4 +1,4 @@
-import {guide,geminiPlan} from "./core.mjs";
+import {guide,geminiPlan,n8nPlan} from "./core.mjs";
 import {compose} from "./core.mjs";
 import {Documents, Tasks, snapshot, snapshotLimit, restore} from "./session.mjs";
 let documents = new Documents();
@@ -92,6 +92,10 @@ function updateDashboard() {
   const valid = el("reference").validity.valid && el("warning").validity.valid;
   const summary = dashboard(rows,stars,valid ? el("reference").value : "",el("warning").valueAsNumber);
   const {counts,tasks,done} = summary;
+  const actions = n8nPlan(summary);
+  el("actions").textContent = JSON.stringify(actions,null,2);
+  el("saveActions").disabled = !actions.length;
+  el("saveActions").onclick = () => downloadJSON(actions,"sei-auto-n8n.json");
   el("advice").value = guide(summary);
   el("plan").textContent = JSON.stringify(geminiPlan(summary),null,2);
   for (const [key,count] of Object.entries(counts)) {
@@ -409,14 +413,7 @@ el("backup").onclick = () => {
   try {
     if (!el("reference").validity.valid) throw Error("DATE");
     const data = snapshot(rows,stars,documents,el("reference").value,el("warning").valueAsNumber);
-    const file = new Blob([JSON.stringify(data)],{type:"application/json"});
-    if (file.size > snapshotLimit) throw Error("LIMIT");
-    const link = document.createElement("a");
-    link.download = "sei-auto-workspace.json";
-    link.href = URL.createObjectURL(file);
-    try { link.click(); }
-    finally { setTimeout(() => URL.revokeObjectURL(link.href),30000); }
-    el("notice").textContent = "Download solicitado. Confira o arquivo antes de fechar.";
+    downloadJSON(data,"sei-auto-workspace.json");
   } catch {
     el("notice").textContent = "Cópia indisponível. Confira referência, alerta e limite de 24 MiB.";
   }
@@ -501,3 +498,13 @@ el("print").onclick = () => {
   window.print();
 };
 window.addEventListener("afterprint", () => { el("paper").textContent = ""; });
+function downloadJSON(data,filename) {
+    const file = new Blob([JSON.stringify(data)],{type:"application/json"});
+    if (file.size > snapshotLimit) throw Error("LIMIT");
+    const link = document.createElement("a");
+    link.download = filename;
+    link.href = URL.createObjectURL(file);
+    try { link.click(); }
+    finally { setTimeout(() => URL.revokeObjectURL(link.href),30000); }
+    el("notice").textContent = "Download solicitado. Confira o arquivo antes de fechar.";
+}

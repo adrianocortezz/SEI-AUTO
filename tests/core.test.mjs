@@ -294,3 +294,10 @@ test("G25 deterministic priority and aggregate-only Gemini input", () => {
   summary.counts.all = "PRIVATE";
   assert.throws(() => geminiPlan(summary));
 });
+import {n8nPlan} from "../extension/core.mjs";
+test("N26 aggregated alert queue excludes nonurgent and handles unknowns", () => {
+  const rows = [{id:"private",due:"2025-12-01"},{due:"2025-12-20"},{}];
+  const plan = ref => n8nPlan(dashboard(rows,new Set(),ref,2)).map(item => item.json);
+  assert.deepEqual(plan("2025-12-01"),[{category:"vence_hoje",count:1},{category:"sem_data",count:1}]);
+  assert.deepEqual(plan("").at(-1),{category:"indefinido",count:2});
+});

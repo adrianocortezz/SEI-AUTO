@@ -42,6 +42,10 @@ def exercise(page):
     page.fill("#board details input", "Verificar")
     page.click("#board details button")
     page.click("#overview summary")
+    page.click("#automation summary")
+    with page.expect_download() as queue:
+        page.click("#saveActions")
+    assert json.loads(queue.value.path().read_bytes()) == [{"json": {"category": "sem_data", "count": 1}}]
     expect(page.locator("#metric-pending")).to_contain_text("· 1")
     page.check("#board details label input")
     expect(page.locator("#progress")).to_contain_text("1 de 1 (100%)")

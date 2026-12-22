@@ -238,3 +238,13 @@ export function geminiPlan(summary) {
     JSON.stringify(indicators(summary));
   return {contents:[{role:"user",parts:[{text}]}]};
 }
+
+export function n8nPlan(summary) {
+  const counts = indicators(summary);
+  const order = ["atrasado","vence_hoje","proximo","sem_data"];
+  const result = order.filter(key => counts[key] > 0)
+    .map(key => ({json:{category:key,count:counts[key]}}));
+  if (counts.atrasado === null && counts.all > counts.sem_data)
+    result.push({json:{category:"indefinido",count:counts.all-counts.sem_data}});
+  return result;
+}
