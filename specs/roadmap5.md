@@ -26,3 +26,7 @@ Versões principais correspondem a novos contratos de sessão, interoperabilidad
 2.9.0 · ℹ pass 28 Node · Ran 44 tests in 0.619s Python · Preferências visuais / Display preferences
 3.0.0 · ℹ pass 29 Node · Ran 44 tests in 0.641s Python · Sessão portátil / Portable session
 4.0.0 · ℹ pass 30 Node · Ran 47 tests in 0.568s Python · Indicadores Python e MCP / Aggregate reports
+
+## Evidência de regressão 5.0
+Ambos os pacotes MV3 instalados em perfis descartáveis do Chromium. K22 arraste e seletor, E23 inserção literal, P24 mídia de impressão e alinhamento, G25 teste de exclusão de conteúdo, N26 download verificado, A27 equivalência das amostras, B28 cancelamento e reversão em mil itens, V29 lista fechada de campos, W30 restauração v2 e v1, R40 exemplo comum e rejeições MCP, D50 aba sem opener e filtro por dia. Sem teste do diálogo nativo de impressão em Windows ou instalação institucional.
+5.0.0 · ℹ pass 31 Node · Ran 47 tests in 0.563s Python · Agenda mensal / Monthly calendar

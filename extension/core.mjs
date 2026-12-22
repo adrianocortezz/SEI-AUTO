@@ -35,6 +35,11 @@ export function board(rows, query, filter, favorites, only, reference = "") {
   const terms = fold(query).split(/\s+/u).filter(Boolean).map(token => {
     const exclude = token.startsWith("-") && token.length > 1;
     const word = exclude ? token.slice(1) : token;
+    if (word.startsWith("data:")) {
+      const date = word.slice(5);
+      try { day(date); } catch { return {invalid:true}; }
+      return {date,exclude};
+    }
     if (word.startsWith("prazo:")) {
       const days = /^prazo:<(\d{1,3})d$/u.exec(word)?.[1];
       if (!reference || !days || Number(days) > 365 || !Number(days)) return {invalid:true};
@@ -48,8 +53,9 @@ export function board(rows, query, filter, favorites, only, reference = "") {
     if (filter && item.state !== filter || only && !favorites.has(item.id)) continue;
     const fields = {titulo:fold(item.title), id:fold(item.id), projeto:fold(item.project || ""),
       estado:fold(states[item.state] || "")};
-    if (terms.every(({exclude,field,value,days,start,invalid}) => {
+    if (terms.every(({exclude,field,value,days,start,invalid,date}) => {
       if (invalid) return false;
+      if (date) return (item.due === date) !== exclude;
       if (days) {
         const distance = item.due ? day(item.due) - start : Infinity;
         return (distance >= 0 && distance < days) !== exclude;
@@ -269,4 +275,18 @@ export function n8nPlan(summary) {
   if (counts.atrasado === null && counts.all > counts.sem_data)
     result.push({json:{category:"indefinido",count:counts.all-counts.sem_data}});
   return result;
+}
+
+// Aggregate all saved deadlines, independent of filters and pagination.
+export function calendar(rows) {
+  const months = new Map();
+  const dates = rows.map(row => row.due).filter(Boolean).sort();
+  for (const date of dates) {
+    day(date);
+    const month = date.slice(0,7);
+    if (!months.has(month)) months.set(month,new Map());
+    const days = months.get(month);
+    days.set(date,(days.get(date) || 0)+1);
+  }
+  return months;
 }

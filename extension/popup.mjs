@@ -1,5 +1,5 @@
 import {preferences,sessionV2,restoreV2,validateView,viewFields} from "./session.mjs";
-import {guide,geminiPlan,n8nPlan,indicators} from "./core.mjs";
+import {calendar,guide,geminiPlan,n8nPlan,indicators} from "./core.mjs";
 import {compose} from "./core.mjs";
 import {Documents, Tasks, snapshot, snapshotLimit, restore} from "./session.mjs";
 let documents = new Documents();
@@ -112,6 +112,7 @@ function updateDashboard() {
 
 function updatePage(groups) {
   updateDashboard();
+  renderAgenda();
   const valid = el("reference").validity.valid && el("warning").validity.valid;
   const reference = valid ? el("reference").value : "";
   el("hint").value = !valid ? "Confira a data e o alerta inteiro de 0 a 365 dias." :
@@ -256,6 +257,7 @@ el("load").onclick = async () => {
     const imported = profile === "workspace-v2" ? restoreV2(data) : workspace ? restore(data) : readBoard(profile,data);
     clearUndo();
     rows = imported.rows;
+    el("month").replaceChildren();
     populateSources();
     el("group").value = "state";
     el("sort").value = "due";
@@ -589,3 +591,72 @@ el("loadStyle").onclick = async () => {
     el("styleNote").value = "Preferências inválidas. Limite de 4 KiB.";
   } finally { el("loadStyle").disabled = false; }
 };
+
+el("desktop").onclick = () => window.open("popup.html#workspace","_blank","noopener,noreferrer");
+if (location.hash === "#workspace") {
+  document.body.classList.add("workspace");
+  el("launch").hidden = true;
+  if (el("ro-check")) el("ro-check").hidden = true;
+  el("overview").open = el("agenda").open = true;
+  document.title = "SEI-AUTO · Área de trabalho";
+  el("notice").textContent = "Sessão independente. Importe a cópia v2 em Arquivos JSON locais.";
+  renderAgenda();
+}
+
+function calendarFilter(date) {
+  el("query").value = date ? "data:" + date : "";
+  el("filter").value = el("urgency").value = "";
+  el("pending").checked = el("only").checked = false;
+  refreshViews();
+  page = 1;
+  render();
+  el("query").focus();
+}
+
+function renderAgenda() {
+  if (!el("agenda").open) return;
+  const months = calendar(rows);
+  const select = el("month");
+  const chosen = select.value;
+  const ref = el("reference").value.slice(0,7);
+  const options = Array.from(months.keys(), key => new Option(key.slice(5) + "/" + key.slice(0,4),key));
+  select.replaceChildren(...options);
+  if (months.has(chosen)) select.value = chosen;
+  else if (months.has(ref)) select.value = ref;
+  el("earlier").disabled = select.selectedIndex <= 0;
+  el("later").disabled = select.selectedIndex >= months.size - 1;
+  select.disabled = months.size === 0;
+  const grid = el("days");
+  grid.replaceChildren();
+  const dates = months.get(select.value);
+  if (!dates) {
+    el("calendarInfo").value = "Nenhum prazo salvo. Informe um vencimento no quadro.";
+    return;
+  }
+  const total = [...dates.values()].reduce((a,b) => a+b,0);
+  el("calendarInfo").value = total + " vencimentos · " + dates.size + " dias com prazo";
+  for (const label of ["Dom","Seg","Ter","Qua","Qui","Sex","Sáb"]) {
+    const title = document.createElement("span");
+    title.textContent = label;
+    grid.append(title);
+  }
+  const first = Date.parse(select.value + "-01");
+  const offset = new Date(first).getUTCDay();
+  for (let i=0;i<31;i++) {
+    const date = new Date(first+i*86400000).toISOString();
+    if (!date.startsWith(select.value + "-")) break;
+    const iso = date.slice(0,10);
+    const count = dates.get(iso);
+    const cell = button(String(i+1) + (count ? "\n" + count : ""),() => calendarFilter(iso));
+    cell.disabled = !count;
+    cell.setAttribute("aria-label",iso + " · " + (count || 0) + " vencimentos");
+    cell.setAttribute("aria-pressed",String(el("query").value === "data:" + iso));
+    if (!i) cell.style.gridColumnStart = String(offset+1);
+    grid.append(cell);
+  }
+}
+el("agenda").ontoggle = renderAgenda;
+el("month").onchange = renderAgenda;
+el("earlier").onclick = () => { el("month").selectedIndex--; renderAgenda(); };
+el("later").onclick = () => { el("month").selectedIndex++; renderAgenda(); };
+el("showAll").onclick = () => calendarFilter("");

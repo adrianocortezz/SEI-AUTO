@@ -5,9 +5,11 @@
 <script type="module" src="popup.mjs"></script></head>
 <body><pre id="paper"></pre><main>
 <h1>SEI-AUTO</h1>
+<div id="launch"><button id="desktop">Abrir em nova aba</button>
+<p>Salve a cópia v2 antes de abrir. O popup fecha e a nova aba começa com exemplos.</p></div>
 <label>Tema <select id="theme"><option value="auto">Automático</option><option value="light">Claro</option><option value="dark">Escuro</option></select></label>
 <p>Somente dados sintéticos · A sessão é descartada ao fechar.</p>
-<details><summary>Arquivos JSON locais</summary>
+<details id="files"><summary>Arquivos JSON locais</summary>
 <select id="profile" aria-label="Perfil"><option>fixture-v4</option><option>fixture-v5</option><option>prazos-v1</option><option>workspace-v1</option><option>workspace-v2</option></select>
 <p>Para arquivos da CLI com --quadro, escolha prazos-v1. Escolha workspace-v1 ou workspace-v2 conforme a cópia (24 MiB). Outros perfis (1 MiB) limpam documentos. Importar substitui a sessão atual.</p>
 <input type="file" id="file" accept=".json" aria-label="Arquivo sintético">
@@ -19,7 +21,7 @@
 <button id="loadStyle">Aplicar preferências</button><output id="styleNote"></output></details>
 <button id="backup">Baixar v1</button><button id="backupFull">Baixar v2 com visões</button></details>
 <p id="notice" role="status"></p>
-<details id="overview"><summary>Painel do quadro completo</summary>
+<div class="layout"><div class="side"><details id="overview"><summary>Painel do quadro completo</summary>
 <p>Inclui todos os estados e páginas. Clique em um indicador para substituir os filtros.</p>
 <div id="metrics"></div>
 <output id="progress"></output>
@@ -29,6 +31,16 @@
 <details id="automation"><summary>Alertas n8n · sem envio</summary><pre id="actions"></pre>
 <button id="saveActions">Baixar itens n8n</button></details>
 </details>
+<details id="agenda"><summary>Agenda de vencimentos</summary>
+<p>Quadro completo · selecione uma data para substituir os filtros.</p>
+<div id="monthControls">
+<button id="earlier" aria-label="Mês anterior com prazos">‹</button>
+<select id="month" aria-label="Mês com prazos"></select>
+<button id="later" aria-label="Próximo mês com prazos">›</button>
+<button id="showAll">Limpar filtros</button></div>
+<output id="calendarInfo"></output>
+<div id="days"></div></details>
+</div><div class="work"><div id="controls">
 <input id="query" maxlength="128" aria-label="Busca" placeholder="Título, ID ou projeto">
 <select id="filter" aria-label="Estado"><option value="">Todos</option></select>
 <label><input type="checkbox" id="only"> Favoritos</label>
@@ -58,10 +70,10 @@
 <button id="apply">Confirmar</button> <button id="cancel">Cancelar</button>
 </dialog>
 <div id="pager"><button id="previous">Anterior</button><output id="total"></output><button id="next">Próxima</button></div>
-<p>Combine palavras sem acentos ou use id:, titulo:, projeto: e estado:. Use -titulo:minuta para excluir. Com referência, prazo:&lt;7d inclui hoje e os próximos seis dias (1 a 365).</p>
+<p>Combine palavras sem acentos ou use id:, titulo:, projeto: e estado:. Use -titulo:minuta para excluir. Use data:2028-02-29 para uma data exata. Com referência, prazo:&lt;7d inclui hoje e os próximos seis dias (1 a 365).</p>
 <label>Visões <select id="views"><option value="">Escolha uma visão</option></select></label>
 <button id="remember">Salvar visão</button><button id="forget" disabled>Excluir visão</button>
-<div id="board"></div>
+</div><div id="board"></div></div></div>
 <details><summary>Conferir prazo</summary>
 <label>Referência <input type="date" id="ref"></label>
 <label>Vencimento <input type="date" id="due"></label>
