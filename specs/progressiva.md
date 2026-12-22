@@ -32,3 +32,5 @@ Versões minor cumulativas na primeira linha de ancestrais. Recuperar código in
 3.7.0 · Add coverage percentages with an explicit record denominator · ℹ pass 30 Node · Ran 51 tests in 0.779s Python
 
 3.8.0 · Compare two dashboard snapshots with signed changes · ℹ pass 30 Node · Ran 52 tests in 0.732s Python
+
+3.9.0 · Support alert thresholds and distinct exit codes for missing dates · ℹ pass 30 Node · Ran 53 tests in 0.940s Python

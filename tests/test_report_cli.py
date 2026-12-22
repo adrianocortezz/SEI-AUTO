@@ -40,3 +40,12 @@ class ReportCLI(unittest.TestCase):
         result = self.cli("--comparar", "--percentuais", data=json.dumps([old, new]).encode())
         self.assertEqual(json.loads(result.stdout)["favorites_delta"], -1)
         self.assertEqual(self.cli("--comparar").returncode, 2)
+
+    def test_threshold(self):
+        self.assertEqual(self.cli("--limite", "2").returncode, 3)
+        self.assertEqual(self.cli("--limite", "3").returncode, 0)
+        self.assertEqual(self.cli("--limite", "0").returncode, 2)
+        sample = json.loads(self.data)
+        for key in ("atrasado", "vence_hoje", "proximo", "em_dia"):
+            sample["counts"][key] = None
+        self.assertEqual(self.cli("--limite", "1", data=json.dumps(sample).encode()).returncode, 4)

@@ -74,6 +74,7 @@ def main():
     parser.add_argument("--formato", choices=("json", "texto", "csv"), default="json")
     parser.add_argument("--percentuais", action="store_true", help="Base: todos os registros")
     parser.add_argument("--comparar", action="store_true", help="Entrada JSON [anterior, atual]")
+    parser.add_argument("--limite", type=int, help="Retorna 3 ao atingir o total de vencidos ou de hoje")
     args = parser.parse_args()
     try:
         data = decode(sys.stdin.buffer.read(4097))
@@ -96,5 +97,13 @@ def main():
         result.update({key + "_pct": value for key, value in values.items()})
     if args.comparar:
         result.update(delta)
+    if args.limite is not None and not 1 <= args.limite <= 1000:
+        parser.error("limite de 1 a 1000")
     emit(result, args.formato)
+    if args.limite is not None:
+        count = result["overdue_or_due"]
+        if count is None:
+            return 4
+        if count >= args.limite:
+            return 3
     return 0
