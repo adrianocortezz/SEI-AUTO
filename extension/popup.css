@@ -60,3 +60,4 @@ h2 {overflow-wrap:anywhere}
   body {width:auto;margin:0;color:black;background:white}
   #paper {display:block;font:12pt/1.5 serif}
 }
+#affected {max-height:170px;overflow:auto}

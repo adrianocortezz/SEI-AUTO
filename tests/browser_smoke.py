@@ -202,6 +202,18 @@ def exercise(page):
     assert page.input_value("#reference") == ""
     assert page.locator("article").count() == 50
     assert not page.is_checked("#compact")
+    page.click("#moveMany")
+    expect(page.locator("#affected")).to_contain_text("1000 registros")
+    page.click("#cancelStates")
+    assert page.is_disabled("#undoStates")
+    page.click("#moveMany")
+    page.select_option("#targetState", "closed")
+    page.click("#commitStates")
+    page.select_option("#filter", "active")
+    expect(page.locator("article")).to_have_count(0)
+    page.click("#undoStates")
+    expect(page.locator("#total")).to_contain_text("1000 resultados")
+    page.select_option("#filter", "")
     page.select_option("#sort", "-id")
     expect(page.locator("article span").first).to_have_text("999 · Exemplo")
     page.select_option("#sort", "due")

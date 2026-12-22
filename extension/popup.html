@@ -38,6 +38,14 @@
 <label>Ordenar <select id="sort"><option value="due">Prazo crescente</option><option value="-due">Prazo decrescente</option><option value="title">Título A–Z</option><option value="-title">Título Z–A</option><option value="id">ID crescente</option><option value="-id">ID decrescente</option></select></label>
 <label><input type="checkbox" id="compact"> Compacto</label>
 <button id="batch">Definir projeto em lote</button>
+<button id="moveMany">Alterar estado em lote</button>
+<button id="undoStates" disabled>Desfazer estados</button>
+<dialog id="bulkDialog" aria-labelledby="bulkTitle">
+<h2 id="bulkTitle">Alterar estado local · todas as páginas filtradas</h2>
+<label>Novo estado <select id="targetState"></select></label>
+<pre id="affected"></pre>
+<button id="commitStates">Confirmar alteração</button>
+<button id="cancelStates">Cancelar</button></dialog>
 <dialog id="editor" aria-labelledby="caption">
 <h2 id="caption"></h2><pre id="preview"></pre>
 <textarea hidden id="revision" rows="9" aria-labelledby="caption"></textarea>

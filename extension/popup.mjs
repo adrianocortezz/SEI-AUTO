@@ -116,7 +116,7 @@ function updatePage(groups) {
     !reference ? "Escolha uma referência para classificar os vencimentos." : "";
   if (!reference && el("urgency").value !== "sem_data") el("urgency").value = "";
   const result = pageOf(groups,reference,el("warning").valueAsNumber,el("urgency").value,page,el("group").value,el("sort").value);
-  el("batch").disabled = !result.total;
+  el("batch").disabled = el("moveMany").disabled = !result.total;
   for (const option of el("urgency").options) {
     if (!option.value) continue;
     option.disabled = !reference && option.value !== "sem_data";
@@ -250,6 +250,7 @@ el("load").onclick = async () => {
     const data = JSON.parse(text);
     if (!workspace && data?.schema === "sei-auto.workspace.v1") throw Error("PROFILE");
     const imported = workspace ? restore(data) : readBoard(profile,data);
+    clearUndo();
     rows = imported.rows;
     populateSources();
     el("group").value = "state";
@@ -430,6 +431,7 @@ function kanban(container, buckets) {
   container.append(grid);
   function move(item,state) {
     if (!item || item.state === state) return;
+    clearUndo();
     item.state = state;
     render();
     el("notice").textContent = "Estado local alterado para " + states[state] + ".";
@@ -508,3 +510,45 @@ function downloadJSON(data,filename) {
     finally { setTimeout(() => URL.revokeObjectURL(link.href),30000); }
     el("notice").textContent = "Download solicitado. Confira o arquivo antes de fechar.";
 }
+
+let lastStates = [];
+function clearUndo() {
+  lastStates = [];
+  el("undoStates").disabled = true;
+}
+for (const [key,label] of Object.entries(states)) el("targetState").add(new Option(label,key));
+el("moveMany").onclick = () => {
+  if (el("load").disabled) return;
+  const {matches} = render();
+  if (!matches.length) return;
+  const dialog = el("bulkDialog");
+  el("affected").textContent = matches.length + " registros\n" +
+    matches.map(item => JSON.stringify(item.id) + " · " + states[item.state]).join("\n");
+  el("targetState").selectedIndex = -1;
+  el("commitStates").disabled = true;
+  el("targetState").onchange = () => {
+    el("commitStates").disabled = matches.every(item => item.state === el("targetState").value);
+  };
+  el("commitStates").onclick = () => {
+    const next = el("targetState").value;
+    if (!Object.hasOwn(states,next)) return;
+    lastStates = matches.filter(item => item.state !== next).map(item => [item,item.state]);
+    for (const [item] of lastStates) item.state = next;
+    el("undoStates").disabled = false;
+    el("notice").textContent = lastStates.length + " estados alterados localmente.";
+    dialog.close();
+    render();
+  };
+  dialog.onclose = () => {
+    el("affected").textContent = "";
+    el("commitStates").onclick = el("targetState").onchange = null;
+  };
+  dialog.showModal();
+};
+el("cancelStates").onclick = () => el("bulkDialog").close();
+el("undoStates").onclick = () => {
+  for (const [item,state] of lastStates) item.state = state;
+  el("notice").textContent = lastStates.length + " estados restaurados.";
+  clearUndo();
+  render();
+};
