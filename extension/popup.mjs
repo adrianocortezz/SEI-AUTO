@@ -123,7 +123,7 @@ function updatePage(groups) {
     !reference ? "Escolha uma referência para classificar os vencimentos." : "";
   if (!reference && el("urgency").value !== "sem_data") el("urgency").value = "";
   const result = pageOf(groups,reference,el("warning").valueAsNumber,el("urgency").value,page,el("group").value,el("sort").value);
-  el("batch").disabled = el("moveMany").disabled = !result.total;
+  el("markMany").disabled = el("batch").disabled = el("moveMany").disabled = !result.total;
   for (const option of el("urgency").options) {
     if (!option.value) continue;
     option.disabled = !reference && option.value !== "sem_data";
@@ -205,6 +205,7 @@ function render(focusId) {
       for (const label of markers) picker.add(new Option(label,label));
       picker.value = item.marker || "";
       picker.onchange = () => {
+        clearMarkerUndo();
         item.marker = picker.value;
         render(item.id);
         if (!document.activeElement.closest("article")) el("marker").focus();
@@ -273,6 +274,7 @@ el("load").onclick = async () => {
     if (!workspace && data?.schema === "sei-auto.workspace.v1") throw Error("PROFILE");
     const imported = profile === "workspace-v2" ? restoreV2(data) : workspace ? restore(data) : readBoard(profile,data);
     clearUndo();
+    clearMarkerUndo();
     rows = imported.rows;
     el("marker").value = "";
     el("month").replaceChildren();
@@ -846,4 +848,48 @@ el("printPacket").onclick = () => {
   } finally {
     paper.replaceChildren();
   }
+};
+
+let lastMarkers = [];
+function clearMarkerUndo() {
+  lastMarkers = [];
+  el("undoMarkers").disabled = true;
+}
+const targetMarker = el("targetMarker");
+for (const marker of markers) targetMarker.add(new Option(marker,marker));
+el("markMany").onclick = () => {
+  if (el("load").disabled) return;
+  const {matches} = render();
+  if (!matches.length) return;
+  const dialog = el("markDialog");
+  const confirm = el("confirmMarks");
+  targetMarker.selectedIndex = -1;
+  confirm.disabled = true;
+  el("markPreview").textContent = matches.length + " registros\n" +
+    matches.map(item => JSON.stringify(item.id) + " · " + (item.marker || "Sem marcador")).join("\n");
+  targetMarker.onchange = () => {
+    confirm.disabled = matches.every(item => (item.marker || "") === targetMarker.value);
+  };
+  confirm.onclick = () => {
+    const next = targetMarker.value;
+    if (targetMarker.selectedIndex < 0 || (next && !markers.includes(next))) return;
+    lastMarkers = matches.filter(item => (item.marker || "") !== next).map(item => [item,item.marker]);
+    for (const [item] of lastMarkers) item.marker = next;
+    el("undoMarkers").disabled = false;
+    el("notice").textContent = lastMarkers.length + " marcadores alterados.";
+    dialog.close();
+    render();
+  };
+  dialog.onclose = () => {
+    el("markPreview").textContent = "";
+    confirm.onclick = targetMarker.onchange = null;
+  };
+  dialog.showModal();
+};
+el("cancelMarks").onclick = () => el("markDialog").close();
+el("undoMarkers").onclick = () => {
+  for (const [item,marker] of lastMarkers) item.marker = marker;
+  el("notice").textContent = lastMarkers.length + " marcadores restaurados.";
+  clearMarkerUndo();
+  render();
 };

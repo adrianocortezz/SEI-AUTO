@@ -1,7 +1,13 @@
 # SEI-AUTO
 Ferramentas independentes para engenheiros e agentes públicos. Sem vínculo oficial com o SEI.
-Versão 5.7.0 · [Guia de indicadores e agenda / Reporting and calendar guide](docs/progressiva.md) · [Etapas / Milestones](specs/progressiva.md)
+Versão 5.8.0 · [Guia de indicadores e agenda / Reporting and calendar guide](docs/progressiva.md) · [Etapas / Milestones](specs/progressiva.md)
 [5.1 · Contagem local de recebidos e gerados / Local grid counts](pilot/README.md)
+## 5.8 · Marcadores em lote / Bulk markers
+
+Filtre a grade e confira a prévia antes de confirmar. Uma edição individual ou importação descarta o desfazer de marcadores.
+
+Review all filtered rows before confirming. Individual marker edits and imports clear the marker undo history.
+
 ## 5.7 · Dossiê local / Document packet
 
 Em Documentos, confira o dossiê do registro selecionado e escolha Salvar como PDF no diálogo de impressão. Todos os textos vinculados entram, inclusive os ocultos por filtros.
@@ -76,7 +82,7 @@ Use somente dados sintéticos. Descompacte a distribuição e abra o terminal ne
 
 Use synthetic data only. Unzip the distribution and open a terminal there with a Python 3.10+ virtual environment activated. Run the commands below. Extract extension.zip separately and choose **Load unpacked** in chrome://extensions developer mode where permitted. Select the matching fixture profile and import the JSON example. Search by title, ID or project, toggle stars, compare text by line or check deadlines against an explicit reference date. Import resets the board. Closing the popup clears all state. These are synthetic profiles without live SEI access.
 
-    python -m pip install --no-index --no-deps sei_auto-5.7.0-py3-none-any.whl
+    python -m pip install --no-index --no-deps sei_auto-5.8.0-py3-none-any.whl
     sei-auto examples/prazos.csv --hoje 2026-12-01
     sei-auto-export n8n
     sei-auto-export gemini

@@ -288,6 +288,18 @@ def exercise(page):
     assert page.input_value("#reference") == ""
     assert page.locator("article").count() == 50
     assert not page.is_checked("#compact")
+    page.click("#markMany")
+    expect(page.locator("#markPreview")).to_contain_text("1000 registros")
+    page.click("#cancelMarks")
+    assert page.is_disabled("#undoMarkers")
+    page.click("#markMany")
+    page.select_option("#targetMarker", "Urgente")
+    page.click("#confirmMarks")
+    page.select_option("#marker", "Urgente")
+    expect(page.locator("#total")).to_contain_text("1000 resultados")
+    page.click("#undoMarkers")
+    expect(page.locator("#total")).to_contain_text("0 resultados")
+    page.select_option("#marker", "")
     page.click("#moveMany")
     expect(page.locator("#affected")).to_contain_text("1000 registros")
     page.click("#cancelStates")

@@ -84,3 +84,4 @@ h2 {overflow-wrap:anywhere}
   #paper > span {display:block}
   #paper > span + span {break-before:page}
 }
+#markPreview {max-height:40vh;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}

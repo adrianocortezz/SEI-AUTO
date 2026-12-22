@@ -69,6 +69,10 @@
 <button id="batch">Definir projeto em lote</button>
 <button id="moveMany">Alterar estado em lote</button>
 <button id="undoStates" disabled>Desfazer estados</button>
+<button id="markMany">Marcadores em lote</button><button id="undoMarkers" disabled>Desfazer marcadores</button>
+<dialog id="markDialog" aria-labelledby="markTitle"><h2 id="markTitle">Marcadores locais · todas as páginas filtradas</h2>
+<label>Novo marcador <select id="targetMarker"><option value="">Remover marcador</option></select></label>
+<pre id="markPreview"></pre><button id="confirmMarks">Confirmar marcadores</button><button id="cancelMarks">Cancelar</button></dialog>
 <dialog id="bulkDialog" aria-labelledby="bulkTitle">
 <h2 id="bulkTitle">Alterar estado local · todas as páginas filtradas</h2>
 <label>Novo estado <select id="targetState"></select></label>
