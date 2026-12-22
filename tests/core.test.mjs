@@ -373,3 +373,9 @@ test("D50 sparse calendar, exact dates and duplicate due dates", () => {
   assert.equal(search("-data:2027-02-29"),0);
   assert.equal(calendar([]).size,0);
 });
+import {nextDue} from "../extension/core.mjs";
+test("4.7 jump to first deadline on or after reference", () => {
+  assert.equal(nextDue([...dateRows].reverse(),"2028-02-29"),"2028-02-29");
+  assert.equal(nextDue(dateRows,"2028-03-02"),null);
+  assert.throws(() => nextDue(dateRows,""));
+});

@@ -48,3 +48,5 @@ Versões minor cumulativas na primeira linha de ancestrais. Recuperar código in
 4.5.0 · Navigate populated months and inspect daily totals · ℹ pass 34 Node · Ran 53 tests in 0.822s Python
 
 4.6.0 · Add clickable calendar grid and single-day selection · ℹ pass 34 Node · Ran 53 tests in 0.868s Python
+
+4.7.0 · Jump to the first due date on or after the reference · ℹ pass 35 Node · Ran 53 tests in 0.867s Python

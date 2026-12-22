@@ -304,3 +304,8 @@ export function calendar(rows) {
   }
   return months;
 }
+
+export function nextDue(rows,reference) {
+  day(reference);
+  return rows.reduce((best,{due}) => due && due >= reference && (!best || due < best) ? due : best,null);
+}

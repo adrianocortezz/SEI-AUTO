@@ -1,3 +1,4 @@
+import {nextDue} from "./core.mjs";
 import {calendar} from "./core.mjs";
 import {referenceWeek} from "./core.mjs";
 import {preferences,sessionV2,restoreV2,validateView,viewFields} from "./session.mjs";
@@ -612,6 +613,12 @@ function renderAgenda() {
   const months = calendar(rows);
   const select = el("month");
   const chosen = select.value;
+  const refField = el("reference");
+  const next = refField.value && refField.validity.valid ? nextDue(rows,refField.value) : null;
+  const shortcut = el("nextDue");
+  shortcut.disabled = !next;
+  shortcut.textContent = next ? "Primeiro prazo desde a referência · " + next : "Sem próximo prazo ou referência";
+  shortcut.onclick = () => { select.value = next.slice(0,7); applyQuery("data:" + next); };
   const ref = el("reference").value.slice(0,7);
   const options = Array.from(months.keys(), key => new Option(key.slice(5) + "/" + key.slice(0,4),key));
   select.replaceChildren(...options);

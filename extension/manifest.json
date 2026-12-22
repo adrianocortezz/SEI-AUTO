@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "SEI-AUTO (offline)",
-  "version": "4.6.0",
+  "version": "4.7.0",
   "action": {
     "default_popup": "popup.html"
   }
