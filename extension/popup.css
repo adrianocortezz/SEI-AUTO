@@ -49,3 +49,7 @@ h2 {overflow-wrap:anywhere}
 #metric-atrasado {background:#94352c}
 #metric-vence_hoje {background:#86500d}
 #progress {margin-top:10px}
+.lanes {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.lanes>div {padding:6px;border:1px dashed #738da1;border-radius:8px;min-height:85px}
+.lanes article {cursor:grab;display:grid;overflow-wrap:anywhere}
+.lanes article select {max-width:100%;cursor:pointer}

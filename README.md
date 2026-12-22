@@ -32,7 +32,7 @@ Use somente dados sintéticos. Descompacte a distribuição e abra o terminal ne
 
 Use synthetic data only. Unzip the distribution and open a terminal there with a Python 3.10+ virtual environment activated. Run the commands below. Extract extension.zip separately and choose **Load unpacked** in chrome://extensions developer mode where permitted. Select the matching fixture profile and import the JSON example. Search by title, ID or project, toggle stars, compare text by line or check deadlines against an explicit reference date. Import resets the board. Closing the popup clears all state. These are synthetic profiles without live SEI access.
 
-    python -m pip install --no-index --no-deps sei_auto-2.1.0-py3-none-any.whl
+    python -m pip install --no-index --no-deps sei_auto-2.2.0-py3-none-any.whl
     sei-auto examples/prazos.csv --hoje 2026-12-01
     sei-auto-export n8n
     sei-auto-export gemini
@@ -112,3 +112,6 @@ In **Arquivos JSON locais**, select **workspace-v1**, choose a 1.9 or 2.0 JSON b
 Abra o painel para ver totais de todas as páginas, incluindo registros concluídos. Os botões substituem os filtros e preservam a ordenação e o agrupamento. “Com demandas abertas” conta registros. O progresso conta demandas individuais. Escolha uma data de referência e um alerta válido para liberar os indicadores de prazo.
 
 The overview covers all pages and states. Shortcuts replace filters while preserving grouping and order. Pending counts records with open tasks. Progress counts individual tasks. Deadline shortcuts require a reference date and a valid warning window.
+
+### 2.2.0 · Local Kanban
+Escolha Kanban local em Agrupar por. Arraste cartões ou use o seletor de estado. / Drag cards or use the state selector. Changes affect the local session only.

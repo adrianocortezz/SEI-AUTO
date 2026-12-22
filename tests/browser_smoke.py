@@ -15,6 +15,12 @@ from playwright.sync_api import expect, sync_playwright
 
 def exercise(page):
     page.locator("article").first.wait_for()
+    page.select_option("#group", "kanban")
+    page.locator('[data-state="active"] article').drag_to(page.locator('[data-state="closed"]'))
+    expect(page.locator('[data-state="closed"] article')).to_have_count(1)
+    page.select_option('[data-state="closed"] select', "active")
+    expect(page.locator('[data-state="active"] article')).to_have_count(1)
+    page.select_option("#group", "state")
     page.locator("summary").first.click()
     for n in (4, 5):
         page.select_option("#profile", f"fixture-v{n}")

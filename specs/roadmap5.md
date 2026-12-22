@@ -16,3 +16,4 @@ Fontes comportamentais F01–F06 do inventário e histórico S2. Implementação
 | D50 | 5.0 | Área de trabalho em aba própria com agenda, navegação de prazos e transferência por arquivo entre sessões isoladas. |
 ## Decisões e matriz de testes
 Versões principais correspondem a novos contratos de sessão, interoperabilidade e superfície de trabalho. Preservar o popup e os formatos anteriores. Sem ampliação de permissões. Verificar cabeçalhos e validação com Node/Python, interações com Chromium descartável, distribuir cada commit e verificar CI final. Manter pacotes locais, sem releases. Windows, IA externa e homologação real adiados.
+2.2.0 · ℹ pass 22 Node · Ran 44 tests in 0.609s Python · Local Kanban

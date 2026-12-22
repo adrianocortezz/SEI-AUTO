@@ -142,6 +142,7 @@ function render(focusId) {
     el("reference").validity.valid ? el("reference").value : "");
   container.classList.toggle("compact",el("compact").checked);
   const result = updatePage(groups);
+  if (el("group").value === "kanban") { kanban(container,result.buckets); return result; }
   for (const [state,items] of result.buckets) {
     if (!items.length) continue;
     const heading = document.createElement("h2");
@@ -414,3 +415,56 @@ el("backup").onclick = () => {
     el("notice").textContent = "Cópia indisponível. Confira referência, alerta e limite de 24 MiB.";
   }
 };
+
+// Only accept drags originating from a card in this render.
+function kanban(container, buckets) {
+  let dragged;
+  const tip = document.createElement("p");
+  tip.textContent = "Arraste ou escolha um estado. As colunas mostram a página atual. Filtros continuam ativos.";
+  container.append(tip);
+  const grid = document.createElement("div");
+  grid.className = "lanes";
+  container.append(grid);
+  function move(item,state) {
+    if (!item || item.state === state) return;
+    item.state = state;
+    render();
+    el("notice").textContent = "Estado local alterado para " + states[state] + ".";
+    const next = Array.from(grid.parentNode ? grid.querySelectorAll("select") : container.querySelectorAll("select"))
+      .find(node => node.dataset.id === item.id);
+    (next || el("group")).focus();
+  }
+  for (const [state,list] of buckets) {
+    const lane = document.createElement("div");
+    const heading = document.createElement("h2");
+    heading.textContent = states[state] + " · " + list.length;
+    lane.append(heading);
+    lane.dataset.state = state;
+    lane.ondragover = event => { if (dragged) event.preventDefault(); };
+    lane.ondrop = event => {
+      event.preventDefault();
+      move(dragged,state);
+      dragged = null;
+    };
+    for (const {item,status} of list) {
+      const card = document.createElement("article");
+      card.draggable = true;
+      card.ondragstart = event => {
+        dragged = item;
+        event.dataTransfer.setData("text/plain","SEI-AUTO");
+      };
+      card.ondragend = () => { dragged = null; };
+      const select = document.createElement("select");
+      select.dataset.id = item.id;
+      select.setAttribute("aria-label","Estado local " + item.id);
+      for (const [key,label] of Object.entries(states)) select.add(new Option(label,key));
+      select.value = state;
+      select.onchange = () => move(item,select.value);
+      const title = document.createElement("span");
+      title.textContent = item.id + " · " + item.title + "\n" + dueLabels[status];
+      card.append(title,select);
+      lane.append(card);
+    }
+    grid.append(lane);
+  }
+}
