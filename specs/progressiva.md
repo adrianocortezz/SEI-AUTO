@@ -38,3 +38,5 @@ Versões minor cumulativas na primeira linha de ancestrais. Recuperar código in
 4.0.1 · Integrate original 4.0 and verify installed comparison CLI · ℹ pass 30 Node · Ran 53 tests in 0.951s Python
 
 4.1.0 · Search and exclude exact deadlines · ℹ pass 31 Node · Ran 53 tests in 0.895s Python
+
+4.2.0 · Filter inclusive date ranges with invalid interval rejection · ℹ pass 32 Node · Ran 53 tests in 0.914s Python

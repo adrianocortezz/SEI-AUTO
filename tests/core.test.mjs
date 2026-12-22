@@ -349,3 +349,9 @@ test("4.1 exact date and exclusion", () => {
   assert.deepEqual(dateMatches("-data:2028-02-29"),["0","2","3"]);
   assert.deepEqual(dateMatches("-data:2027-02-29"),[]);
 });
+test("4.2 inclusive interval, negation and invalid ranges", () => {
+  assert.deepEqual(dateMatches("período:2028-02-29..2028-03-01"),["1","2"]);
+  assert.deepEqual(dateMatches("-periodo:2028-02-29..2028-03-01"),["0","3"]);
+  assert.deepEqual(dateMatches("-periodo:2028-03-01..2028-02-28"),[]);
+  assert.deepEqual(dateMatches("-periodo:bad..date"),[]);
+});
