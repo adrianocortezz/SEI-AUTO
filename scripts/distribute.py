@@ -31,6 +31,8 @@ def verify_install(folder, wheel, version):
     check(len(rows) == 4 and rows[0]["status"] == "atrasado")
     exported = run(scripts / "sei-auto", "examples/prazos.csv", "--hoje", "2026-12-01", "--quadro", cwd=folder)
     check(json.loads(exported) == json.loads((folder / "examples/quadro.json").read_text(encoding="utf8")))
+    report = (folder / "examples/indicators.json").read_text(encoding="utf8")
+    check(json.loads(run(scripts / "sei-auto-report", cwd=folder, data=report))["overdue_or_due"] == 2)
     metadata = json.loads(run(scripts / "sei-auto-export", "n8n", cwd=folder))[0]["json"]
     check(metadata["sei_access"] is False and metadata["external_publishing"] is False)
     prompt = json.loads(run(scripts / "sei-auto-export", "gemini", cwd=folder))
@@ -78,7 +80,7 @@ def build(folder):
         for file in files:
             archive.write(file, file.name)
         for name in ["README.md", "LICENSE", "docs/V1.md", "examples/prazos.csv", "examples/quadro.json",
-                     "examples/v4.json", "examples/v5.json", "examples/board-v4.json", "examples/board-v5.json"]:
+                     "examples/v4.json", "examples/v5.json", "examples/board-v4.json", "examples/board-v5.json", "examples/indicators.json"]:
             archive.write(tree / name, name)
         archive.writestr("VALIDATION.txt", f"{head}\nPython {sys.version}\n{tests}\n")
         archive.writestr("SHA256SUMS", "".join(

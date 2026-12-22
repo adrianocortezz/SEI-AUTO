@@ -42,6 +42,10 @@ def exercise(page):
     page.fill("#board details input", "Verificar")
     page.click("#board details button")
     page.click("#overview summary")
+    with page.expect_download() as report:
+        page.click("#report")
+    report_data = json.loads(report.value.path().read_bytes())
+    assert report_data["counts"]["all"] == 1 and report_data["counts"]["atrasado"] is None
     page.click("#automation summary")
     with page.expect_download() as queue:
         page.click("#saveActions")

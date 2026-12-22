@@ -333,3 +333,10 @@ test("W30 versioned backup rejects duplicate views and dynamic properties", () =
     assert.throws(() => restoreV2({...data,views:[{name:"A",view:{...view,...extra}}]}));
   }
 });
+import {indicators} from "../extension/core.mjs";
+test("R40 shared Python / JS contract", () => {
+  const rows = ["2026-01-01","2026-01-02","2026-01-03","2026-02-01",""]
+    .map((due,id) => ({id,due,tasks:{pending:id<2 ? 1 : 0,items:[{}]}}));
+  const counts = indicators(dashboard(rows,new Set([0]),"2026-01-02",7));
+  assert.deepEqual({schema:"sei-auto.indicators.v1",counts},JSON.parse(readFileSync("examples/indicators.json")));
+});
