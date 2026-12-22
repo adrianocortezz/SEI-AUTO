@@ -73,15 +73,28 @@ def main():
     parser = argparse.ArgumentParser(prog="sei-auto-report", allow_abbrev=False)
     parser.add_argument("--formato", choices=("json", "texto", "csv"), default="json")
     parser.add_argument("--percentuais", action="store_true", help="Base: todos os registros")
+    parser.add_argument("--comparar", action="store_true", help="Entrada JSON [anterior, atual]")
     args = parser.parse_args()
     try:
-        result = summarize(decode(sys.stdin.buffer.read(4097)))
+        data = decode(sys.stdin.buffer.read(4097))
+        if args.comparar:
+            if not isinstance(data, list) or len(data) != 2:
+                raise ValueError("PAIR")
+            previous, result = map(summarize, data)
+        else:
+            result = summarize(data)
     except ValueError:
         print("INVALID_REPORT", file=sys.stderr)
         return 2
+    if args.comparar:
+        delta = {key + "_delta": value - previous[key] if value is not None and previous[key] is not None else None
+                 for key, value in result.items()}
+        LABELS.update({key + "_delta": LABELS[key] + " (variação)" for key in result})
     if args.percentuais:
         values = percentages(result)
         LABELS.update({key + "_pct": LABELS[key] + " (%)" for key in values})
         result.update({key + "_pct": value for key, value in values.items()})
+    if args.comparar:
+        result.update(delta)
     emit(result, args.formato)
     return 0

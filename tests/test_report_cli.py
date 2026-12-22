@@ -33,3 +33,10 @@ class ReportCLI(unittest.TestCase):
         from sei_auto.report import percentages
         self.assertEqual(json.loads(self.cli("--percentuais").stdout)["favorites_pct"], 20)
         self.assertIsNone(percentages({"records": 0, "undated": 0})["undated"])
+
+    def test_compare(self):
+        old, new = json.loads(self.data), json.loads(self.data)
+        new["counts"]["only"] = 0
+        result = self.cli("--comparar", "--percentuais", data=json.dumps([old, new]).encode())
+        self.assertEqual(json.loads(result.stdout)["favorites_delta"], -1)
+        self.assertEqual(self.cli("--comparar").returncode, 2)

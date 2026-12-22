@@ -30,3 +30,5 @@ Versões minor cumulativas na primeira linha de ancestrais. Recuperar código in
 3.6.0 · Export spreadsheet-ready CSV with stable headers · ℹ pass 30 Node · Ran 50 tests in 0.698s Python
 
 3.7.0 · Add coverage percentages with an explicit record denominator · ℹ pass 30 Node · Ran 51 tests in 0.779s Python
+
+3.8.0 · Compare two dashboard snapshots with signed changes · ℹ pass 30 Node · Ran 52 tests in 0.732s Python
