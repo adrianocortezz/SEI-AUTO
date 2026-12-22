@@ -23,3 +23,4 @@ Versões principais correspondem a novos contratos de sessão, interoperabilidad
 2.6.0 · ℹ pass 26 Node · Ran 44 tests in 0.581s Python · Alertas n8n / n8n alerts
 2.7.0 · ℹ pass 27 Node · Ran 44 tests in 0.571s Python · Adaptadores sintéticos / Synthetic adapters
 2.8.0 · ℹ pass 27 Node · Ran 44 tests in 0.582s Python · Lote reversível / Reversible batch
+2.9.0 · ℹ pass 28 Node · Ran 44 tests in 0.619s Python · Preferências visuais / Display preferences

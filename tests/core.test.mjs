@@ -315,3 +315,10 @@ test("A27 richer fixtures and strict profile isolation", () => {
   assert.throws(() => readBoard("fixture-v5",v5));
   assert.throws(() => readBoard("fixture-v5",{schema:"unknown",rows:[]}));
 });
+import {preferences} from "../extension/session.mjs";
+test("V29 only visual settings, no records or custom selectors", () => {
+  const data = {schema:"sei-auto.preferences.v1",theme:"auto",compact:true,sort:"id",group:"kanban"};
+  assert.deepEqual(preferences(data),data);
+  for (const extra of [{rows:[]},{theme:"x"},{group:"__proto__"},{sort:"x"},{compact:"false"}])
+    assert.throws(() => preferences({...data,...extra}));
+});

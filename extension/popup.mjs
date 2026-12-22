@@ -1,3 +1,4 @@
+import {preferences} from "./session.mjs";
 import {guide,geminiPlan,n8nPlan} from "./core.mjs";
 import {compose} from "./core.mjs";
 import {Documents, Tasks, snapshot, snapshotLimit, restore} from "./session.mjs";
@@ -551,4 +552,32 @@ el("undoStates").onclick = () => {
   el("notice").textContent = lastStates.length + " estados restaurados.";
   clearUndo();
   render();
+};
+
+function styleSnapshot() {
+  return preferences({schema:"sei-auto.preferences.v1",theme:el("theme").value,
+    compact:el("compact").checked,sort:el("sort").value,group:el("group").value});
+}
+function useStyle(data) {
+  el("theme").value = data.theme;
+  el("compact").checked = data.compact;
+  el("sort").value = data.sort;
+  el("group").value = data.group;
+  applyTheme();
+}
+el("saveStyle").onclick = () => downloadJSON(styleSnapshot(),"sei-auto-preferences.json");
+el("loadStyle").onclick = async () => {
+  const file = el("styleFile").files[0];
+  el("loadStyle").disabled = true;
+  try {
+    if (!file || file.size > 4096) throw Error("FILE");
+    const value = new TextDecoder("utf-8",{fatal:true}).decode(await file.arrayBuffer());
+    useStyle(preferences(JSON.parse(value)));
+    refreshViews();
+    page = 1;
+    render();
+    el("styleNote").value = "Preferências aplicadas.";
+  } catch {
+    el("styleNote").value = "Preferências inválidas. Limite de 4 KiB.";
+  } finally { el("loadStyle").disabled = false; }
 };

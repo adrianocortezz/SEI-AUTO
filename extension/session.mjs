@@ -129,3 +129,12 @@ export function restore(data) {
   }
   return {rows,stars,documents,reference,warning};
 }
+
+export function preferences(data) {
+  if (!exactFields(data,["schema","theme","compact","sort","group"]) ||
+      data.schema !== "sei-auto.preferences.v1" || typeof data.compact !== "boolean" ||
+      !["auto","light","dark"].includes(data.theme) ||
+      !["state","kanban","project","due"].includes(data.group) ||
+      !["due","-due","id","-id","title","-title"].includes(data.sort)) throw Error("PREFERENCES");
+  return {...data};
+}
