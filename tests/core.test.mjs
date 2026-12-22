@@ -440,3 +440,20 @@ test("E56 literal one-pass fields and limits", () => {
     assert.throws(()=>expandDraft(invalid,row));
   assert.throws(()=>expandDraft("{{titulo}}".repeat(40),{...row,title:"X".repeat(256)}));
 });
+
+import {libraryData,combineLibrary} from "../extension/session.mjs";
+test("L59 additive library is atomic and omits links", () => {
+  const docs = new Documents();
+  docs.add("A","abc","Atas");
+  docs.link("A","PRIVATE");
+  const data = libraryData(docs);
+  assert.ok(!JSON.stringify(data).includes("PRIVATE"));
+  data.documents.unshift({name:"B",text:"xyz",path:""});
+  const merged = combineLibrary(docs,data);
+  assert.equal(merged.owner("A"),"PRIVATE");
+  assert.equal(merged.search("").length,2);
+  data.documents[1].text = "changed";
+  assert.throws(()=>combineLibrary(docs,data),/CONFLICT/);
+  assert.equal(docs.search("").length,1);
+  assert.throws(()=>combineLibrary(docs,{...data,documents:[{...data.documents[0],owner:"A"}]}));
+});

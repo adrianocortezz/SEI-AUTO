@@ -159,6 +159,15 @@ def exercise(page):
     expect(page.locator("#processTree summary")).to_have_text(["Atas","Anual"])
     page.click("#packet summary")
     expect(page.locator("#packetList")).to_have_text("1. Ação")
+    page.click("#library summary")
+    with page.expect_download() as library:
+        page.click("#exportLibrary")
+    payload = library.value.path().read_bytes()
+    assert all("owner" not in item for item in json.loads(payload)["documents"])
+    page.set_input_files("#libraryFile", dict(name="library.json", mimeType="application/json", buffer=payload))
+    page.click("#mergeLibrary")
+    expect(page.locator("#libraryStatus")).to_have_text("Novos documentos · 0")
+    page.click("#library summary")
     page.click("#index button:text-is('Vincular ao registro')")
     page.emulate_media(media="print")
     packet = page.evaluate("""() => {

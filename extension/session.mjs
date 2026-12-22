@@ -192,3 +192,30 @@ export function restoreV2(data) {
   }
   return {...restore(data.workspace),style:preferences(data.style),views};
 }
+
+export function libraryData(index) {
+  return {schema:"sei-auto.library.v1",documents:index.search("").map(([name,text]) =>
+    ({name,text,path:index.folder(name)}))};
+}
+
+export function combineLibrary(index,data) {
+  if (!exactFields(data,["schema","documents"]) || data.schema !== "sei-auto.library.v1" ||
+      !Array.isArray(data.documents) || data.documents.length > 40) throw Error("LIBRARY");
+  const candidate = new Documents();
+  const existing = new Map(index.search(""));
+  for (const [name,text] of existing) {
+    candidate.add(name,text,index.folder(name));
+    candidate.link(name,index.owner(name));
+  }
+  const seen = new Set();
+  for (const doc of data.documents) {
+    if (!exactFields(doc,["name","text","path"]) || typeof doc.name !== "string" ||
+        doc.name !== doc.name.trim() || seen.has(doc.name) || typeof doc.path !== "string")
+      throw Error("DOCUMENT");
+    seen.add(doc.name);
+    if (!existing.has(doc.name)) candidate.add(doc.name,doc.text,doc.path);
+    else if (existing.get(doc.name) !== doc.text || index.folder(doc.name) !== doc.path)
+      throw Error("CONFLICT");
+  }
+  return candidate;
+}

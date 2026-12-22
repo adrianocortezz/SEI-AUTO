@@ -95,6 +95,11 @@
 <label>Vencimento <input type="date" id="due"></label>
 <output id="result"></output></details>
 <details id="documents"><summary>Documentos e comparação por linha</summary>
+<details id="library"><summary>Transferir biblioteca local</summary>
+<p>Inclui todos os textos, nomes e pastas em arquivo aberto. Revise antes de compartilhar. Conflitos cancelam a importação.</p>
+<button id="exportLibrary">Exportar biblioteca</button>
+<input id="libraryFile" type="file" accept=".json" aria-label="Arquivo da biblioteca">
+<button id="mergeLibrary">Incorporar biblioteca</button><output role="status" id="libraryStatus"></output></details>
 <label>Filtrar pasta e subpastas <select id="folders"><option value="">Todas</option></select></label>
 <input id="path" maxlength="120" placeholder="Pasta/subpasta (opcional)" aria-label="Pasta de destino">
 <input id="name" maxlength="80" placeholder="Nome único" aria-label="Nome do documento">

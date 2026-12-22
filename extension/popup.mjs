@@ -1,4 +1,4 @@
-import {markers,preferences,sessionV2,restoreV2,validateView,viewFields} from "./session.mjs";
+import {libraryData,combineLibrary,markers,preferences,sessionV2,restoreV2,validateView,viewFields} from "./session.mjs";
 import {schedule,nextDue,referenceWeek,calendar,guide,geminiPlan,n8nPlan,indicators} from "./core.mjs";
 import {compose,compareAssignments,expandDraft} from "./core.mjs";
 import {Documents, Tasks, snapshot, snapshotLimit, restore} from "./session.mjs";
@@ -460,6 +460,7 @@ function renderIndex() {
 }
 
 function resetIndex(index = new Documents()) {
+  el("libraryFile").value = el("libraryStatus").value = "";
   el("pattern").value = el("pattern").defaultValue;
   el("patternStatus").value = "";
   documents = index;
@@ -892,4 +893,28 @@ el("undoMarkers").onclick = () => {
   el("notice").textContent = lastMarkers.length + " marcadores restaurados.";
   clearMarkerUndo();
   render();
+};
+
+el("exportLibrary").onclick = () => downloadJSON(libraryData(documents),"biblioteca.json");
+el("mergeLibrary").onclick = async () => {
+  const field = el("libraryFile");
+  const status = el("libraryStatus");
+  const original = documents;
+  field.disabled = el("mergeLibrary").disabled = true;
+  try {
+    const file = field.files[0];
+    if (!file || file.size > 2 * 1024 * 1024) throw Error("LIMIT");
+    const text = new TextDecoder("utf-8",{fatal:true}).decode(await file.arrayBuffer());
+    if (original !== documents) return;
+    const before = documents.search("").length;
+    documents = combineLibrary(documents,JSON.parse(text));
+    renderIndex();
+    status.value = "Novos documentos · " + (documents.search("").length - before);
+  } catch (error) {
+    status.value = error.message === "CONFLICT" ? "Conflito de nome. Biblioteca preservada." :
+      "Confira o arquivo, o limite de 2 MiB e o máximo de 40 documentos.";
+  } finally {
+    field.value = "";
+    field.disabled = el("mergeLibrary").disabled = false;
+  }
 };
