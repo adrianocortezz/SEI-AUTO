@@ -1,3 +1,4 @@
+import {calendar} from "./core.mjs";
 import {referenceWeek} from "./core.mjs";
 import {preferences,sessionV2,restoreV2,validateView,viewFields} from "./session.mjs";
 import {guide,geminiPlan,n8nPlan,indicators} from "./core.mjs";
@@ -94,6 +95,8 @@ function updateDashboard() {
   const valid = el("reference").validity.valid && el("warning").validity.valid;
   const summary = dashboard(rows,stars,valid ? el("reference").value : "",el("warning").valueAsNumber);
   const {counts,tasks,done} = summary;
+  el("months").textContent = [...calendar(rows)].map(([month,days]) =>
+    month + " · " + [...days.values()].reduce((a,b) => a+b,0) + " vencimentos").join("\n") || "Sem prazos";
   const actions = n8nPlan(summary);
   el("report").onclick = () => downloadJSON({schema:"sei-auto.indicators.v1",counts:indicators(summary)},"sei-auto-indicators.json");
   el("actions").textContent = JSON.stringify(actions,null,2);

@@ -360,3 +360,16 @@ test("4.3 ISO week crossing year and upper bound", () => {
   assert.equal(referenceWeek("2027-01-01"),"periodo:2026-12-28..2027-01-03");
   assert.ok(referenceWeek("9999-12-31").endsWith("9999-12-31"));
 });
+import {calendar} from "../extension/core.mjs";
+test("D50 sparse calendar, exact dates and duplicate due dates", () => {
+  const rows = ["2028-12-01","2028-02-29","2028-02-29",null].map((due,i) =>
+    ({id:String(i),title:"Modelo",due,state:"active"}));
+  const months = calendar(rows);
+  assert.deepEqual([...months.keys()],["2028-02","2028-12"]);
+  assert.equal(months.get("2028-02").get("2028-02-29"),2);
+  const search = q => board(rows,q,"",new Set(),false).active.length;
+  assert.equal(search("data:2028-02-29"),2);
+  assert.equal(search("-data:2028-02-29"),2);
+  assert.equal(search("-data:2027-02-29"),0);
+  assert.equal(calendar([]).size,0);
+});

@@ -291,3 +291,16 @@ export function referenceWeek(reference) {
   return "periodo:" + iso(Math.max(day("0001-01-01"),monday)) + ".." +
     iso(Math.min(day("9999-12-31"),monday+6));
 }
+// Aggregate all saved deadlines, independent of filters and pagination.
+export function calendar(rows) {
+  const months = new Map();
+  const dates = rows.map(row => row.due).filter(Boolean).sort();
+  for (const date of dates) {
+    day(date);
+    const month = date.slice(0,7);
+    if (!months.has(month)) months.set(month,new Map());
+    const days = months.get(month);
+    days.set(date,(days.get(date) || 0)+1);
+  }
+  return months;
+}
