@@ -87,7 +87,7 @@ class Session:
                 return error(-32602)
             self.phase = "starting"
             return {"result": {"protocolVersion": VERSION, "capabilities": {"tools": {}},
-                               "serverInfo": {"name": "sei-auto", "version": "3.0.0"}}}
+                               "serverInfo": {"name": "sei-auto", "version": "3.1.0"}}}
         if method == "ping" and not params:
             return {"result": {}}
         if self.phase != "ready":

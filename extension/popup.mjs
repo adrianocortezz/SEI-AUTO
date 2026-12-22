@@ -1,5 +1,5 @@
 import {preferences,sessionV2,restoreV2,validateView,viewFields} from "./session.mjs";
-import {guide,geminiPlan,n8nPlan} from "./core.mjs";
+import {guide,geminiPlan,n8nPlan,indicators} from "./core.mjs";
 import {compose} from "./core.mjs";
 import {Documents, Tasks, snapshot, snapshotLimit, restore} from "./session.mjs";
 let documents = new Documents();
@@ -94,6 +94,7 @@ function updateDashboard() {
   const summary = dashboard(rows,stars,valid ? el("reference").value : "",el("warning").valueAsNumber);
   const {counts,tasks,done} = summary;
   const actions = n8nPlan(summary);
+  el("report").onclick = () => downloadJSON({schema:"sei-auto.indicators.v1",counts:indicators(summary)},"sei-auto-indicators.json");
   el("actions").textContent = JSON.stringify(actions,null,2);
   el("saveActions").disabled = !actions.length;
   el("saveActions").onclick = () => downloadJSON(actions,"sei-auto-n8n.json");
