@@ -1,7 +1,13 @@
 # SEI-AUTO
 Ferramentas independentes para engenheiros e agentes públicos. Sem vínculo oficial com o SEI.
-Versão 5.3.0 · [Guia de indicadores e agenda / Reporting and calendar guide](docs/progressiva.md) · [Etapas / Milestones](specs/progressiva.md)
+Versão 5.4.0 · [Guia de indicadores e agenda / Reporting and calendar guide](docs/progressiva.md) · [Etapas / Milestones](specs/progressiva.md)
 [5.1 · Contagem local de recebidos e gerados / Local grid counts](pilot/README.md)
+## 5.4 · Árvore local / Local tree
+
+Em Documentos, escolha um registro e vincule um documento indexado. Abra o documento na árvore para preencher o campo Original do comparador. As cópias preservam vínculos.
+
+Select a record and link an indexed document. Open it in the tree to load the original comparison field. Backups retain links.
+
 ## 5.3 · Avisos locais / Local alerts
 
 Em **Avisos de atribuição local**, leia examples/atribuicoes1.json e depois examples/atribuicoes2.json na mesma tela. A segunda leitura indica uma nova atribuição. Cada lista válida substitui a referência. Use listas completas do mesmo destinatário e unidade. Limpe a referência antes de mudar de contexto. Sem monitoramento automático do SEI.
@@ -52,7 +58,7 @@ Use somente dados sintéticos. Descompacte a distribuição e abra o terminal ne
 
 Use synthetic data only. Unzip the distribution and open a terminal there with a Python 3.10+ virtual environment activated. Run the commands below. Extract extension.zip separately and choose **Load unpacked** in chrome://extensions developer mode where permitted. Select the matching fixture profile and import the JSON example. Search by title, ID or project, toggle stars, compare text by line or check deadlines against an explicit reference date. Import resets the board. Closing the popup clears all state. These are synthetic profiles without live SEI access.
 
-    python -m pip install --no-index --no-deps sei_auto-5.3.0-py3-none-any.whl
+    python -m pip install --no-index --no-deps sei_auto-5.4.0-py3-none-any.whl
     sei-auto examples/prazos.csv --hoje 2026-12-01
     sei-auto-export n8n
     sei-auto-export gemini

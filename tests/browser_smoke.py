@@ -132,6 +132,10 @@ def exercise(page):
     page.locator("#index button:text-is('Mover')").first.click()
     page.fill("#change", "Atas/Anual")
     page.click("#apply")
+    page.locator("#index button:text-is('Vincular ao registro')").first.click()
+    expect(page.locator("#processTree summary")).to_have_text(["Atas","Anual"])
+    page.click("#processTree button")
+    assert page.input_value("#left") == "Um"
     page.select_option("#folders", "Atas")
     expect(page.locator("#index .entry")).to_have_count(1)
     page.select_option("#folders", "")

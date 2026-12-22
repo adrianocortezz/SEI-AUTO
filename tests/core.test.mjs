@@ -413,3 +413,15 @@ test("A53 compare complete snapshots without mutating the reference", () => {
   assert.equal(compareAssignments(next.current,list(["A","B"])).added,1);
   assert.deepEqual([...first.current],["A","B"]);
 });
+
+test("T54 links survive backup and reject missing records", () => {
+  const docs = new Documents();
+  docs.add("A","texto","Atas/Anual");
+  docs.link("A","X");
+  const data = snapshot([{id:"X",title:"Teste",state:"active"}],new Set(),docs,"",7);
+  assert.equal(restore(data).documents.owner("A"),"X");
+  data.documents[0].owner = "Y";
+  assert.throws(()=>restore(data),/OWNER/);
+  docs.remove("A");
+  assert.equal(docs.owner("A"),undefined);
+});

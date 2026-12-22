@@ -8,6 +8,14 @@ function bounded(value, limit) {
 export class Documents {
   #texts = new Map();
 
+  #owners = new Map();
+  owner(name) { return this.#owners.get(name); }
+  link(name,id) {
+    if (!this.#texts.has(name)) throw Error("MISSING");
+    if (id === undefined) this.#owners.delete(name);
+    else this.#owners.set(name,id);
+  }
+
   #paths = new Map();
 
   static path(value) {
@@ -58,7 +66,7 @@ export class Documents {
     });
   }
 
-  remove(name) { this.#texts.delete(name); this.#paths.delete(name); }
+  remove(name) { this.#owners.delete(name); this.#texts.delete(name); this.#paths.delete(name); }
 }
 
 export class Tasks {
@@ -92,7 +100,8 @@ export function snapshot(rows,stars,documents,reference,warning) {
       id,title,state,project:project || "",due:due || "",favorite:stars.has(id),
       tasks:(tasks?.items || []).map(({title,done}) => ({title,done}))
     })),
-    documents:documents.search("").map(([name,text]) => ({name,text,path:documents.folder(name)}))
+    documents:documents.search("").map(([name,text]) => ({name,text,path:documents.folder(name),
+      ...(documents.owner(name) ? {owner:documents.owner(name)} : {})}))
   };
 }
 
@@ -131,8 +140,11 @@ export function restore(data) {
   });
   const documents = new Documents();
   for (const doc of data.documents) {
-    if (!exactFields(doc,["name","text","path"])) throw Error("DOCUMENT");
+    const linked = Object.hasOwn(doc ?? {},"owner");
+    if (linked && !rows.some(row => row.id === doc.owner)) throw Error("OWNER");
+    if (!exactFields(doc,linked ? ["name","text","path","owner"] : ["name","text","path"])) throw Error("DOCUMENT");
     documents.add(doc.name,doc.text,doc.path);
+    if (linked) documents.link(doc.name.trim(),doc.owner);
   }
   return {rows,stars,documents,reference,warning};
 }

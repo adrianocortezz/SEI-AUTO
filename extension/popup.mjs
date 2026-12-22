@@ -151,6 +151,7 @@ el("previous").onclick = () => { page--; render(); };
 el("next").onclick = () => { page++; render(); };
 
 function render(focusId) {
+  renderTree();
   const container = el("board");
   container.replaceChildren();
   const marker = el("marker").value;
@@ -373,7 +374,45 @@ function taskPanel(item) {
   return panel;
 }
 
+function renderTree() {
+  const root = el("processTree");
+  const row = rows.find(item => item.id === el("sourceRow").value);
+  root.replaceChildren();
+  if (!row) return;
+  const info = document.createElement("p");
+  info.textContent = [row.title,states[row.state],row.due,row.marker].filter(Boolean).join(" · ");
+  root.append(info);
+  const folders = new Map([["",root]]);
+  let count = 0;
+  for (const [name,text] of documents.search("")) {
+    if (documents.owner(name) !== row.id) continue;
+    count++;
+    let parent = root, path = "";
+    for (const part of documents.folder(name).split("/").filter(Boolean)) {
+      path += "/" + part;
+      if (!folders.has(path)) {
+        const branch = document.createElement("details");
+        branch.open = true;
+        const label = document.createElement("summary");
+        label.textContent = part;
+        branch.append(label);
+        parent.append(branch);
+        folders.set(path,branch);
+      }
+      parent = folders.get(path);
+    }
+    parent.append(button(name, () => {
+      el("left").value = text;
+      el("diff").textContent = "";
+      el("left").focus();
+    }));
+  }
+  if (!count) root.append("Sem documentos vinculados.");
+}
+el("sourceRow").onchange = renderIndex;
+
 function renderIndex() {
+  renderTree();
   const index = el("index");
   index.replaceChildren();
   const select = el("folders");
@@ -400,7 +439,14 @@ function renderIndex() {
       el("message").value = "Índice atualizado. Cópias no comparador permanecem.";
       renderIndex();
     },true));
-    line.append(title, move, revise, button("Original", () => load("left")),
+    const owner = documents.owner(name);
+    if (owner) title.textContent += " · " + owner;
+    const link = button(owner ? "Desvincular" : "Vincular ao registro", () => {
+      documents.link(name,owner ? undefined : el("sourceRow").value);
+      renderIndex();
+    });
+    link.disabled = !rows.length;
+    line.append(title, link, move, revise, button("Original", () => load("left")),
       button("Revisão", () => load("right")), button("Remover", () => {
         documents.remove(name);
         el("message").value = "Removido do índice. Cópias no comparador permanecem.";
@@ -507,6 +553,7 @@ function populateSources() {
   el("insert").disabled = !rows.length;
 }
 populateSources();
+renderTree();
 el("insert").onclick = () => {
   const field = el("text");
   const row = rows.find(item => item.id === el("sourceRow").value);
