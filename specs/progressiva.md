@@ -36,3 +36,5 @@ Versões minor cumulativas na primeira linha de ancestrais. Recuperar código in
 3.9.0 · Support alert thresholds and distinct exit codes for missing dates · ℹ pass 30 Node · Ran 53 tests in 0.940s Python
 
 4.0.1 · Integrate original 4.0 and verify installed comparison CLI · ℹ pass 30 Node · Ran 53 tests in 0.951s Python
+
+4.1.0 · Search and exclude exact deadlines · ℹ pass 31 Node · Ran 53 tests in 0.895s Python

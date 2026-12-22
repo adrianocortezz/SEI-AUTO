@@ -35,6 +35,11 @@ export function board(rows, query, filter, favorites, only, reference = "") {
   const terms = fold(query).split(/\s+/u).filter(Boolean).map(token => {
     const exclude = token.startsWith("-") && token.length > 1;
     const word = exclude ? token.slice(1) : token;
+    if (word.startsWith("data:")) {
+      const date = word.slice(5);
+      try { day(date); } catch { return {invalid:true}; }
+      return {date,exclude};
+    }
     if (word.startsWith("prazo:")) {
       const days = /^prazo:<(\d{1,3})d$/u.exec(word)?.[1];
       if (!reference || !days || Number(days) > 365 || !Number(days)) return {invalid:true};
@@ -48,8 +53,9 @@ export function board(rows, query, filter, favorites, only, reference = "") {
     if (filter && item.state !== filter || only && !favorites.has(item.id)) continue;
     const fields = {titulo:fold(item.title), id:fold(item.id), projeto:fold(item.project || ""),
       estado:fold(states[item.state] || "")};
-    if (terms.every(({exclude,field,value,days,start,invalid}) => {
+    if (terms.every(({exclude,field,value,days,start,invalid,date}) => {
       if (invalid) return false;
+      if (date) return (item.due === date) !== exclude;
       if (days) {
         const distance = item.due ? day(item.due) - start : Infinity;
         return (distance >= 0 && distance < days) !== exclude;

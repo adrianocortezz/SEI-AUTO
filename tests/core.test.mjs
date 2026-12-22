@@ -340,3 +340,12 @@ test("R40 shared Python / JS contract", () => {
   const counts = indicators(dashboard(rows,new Set([0]),"2026-01-02",7));
   assert.deepEqual({schema:"sei-auto.indicators.v1",counts},JSON.parse(readFileSync("examples/indicators.json")));
 });
+
+const dateRows = ["2028-02-28","2028-02-29","2028-03-01",null].map((due,i) =>
+  ({id:String(i),title:"Demo",due,state:"active"}));
+const dateMatches = q => board(dateRows,q,"",new Set(),false).active.map(item => item.id);
+test("4.1 exact date and exclusion", () => {
+  assert.deepEqual(dateMatches("data:2028-02-29"),["1"]);
+  assert.deepEqual(dateMatches("-data:2028-02-29"),["0","2","3"]);
+  assert.deepEqual(dateMatches("-data:2027-02-29"),[]);
+});
