@@ -18,3 +18,5 @@ Correção posterior ao desenvolvimento original. Base 296617f. Não retroagir d
 Versões minor cumulativas na primeira linha de ancestrais. Recuperar código interno já escrito nos commits 86c5974 e b8b1369 quando aplicável. Os patches de integração preservam a genealogia anterior. Node e unittest por etapa, distribuição verificada por versão e Chromium em perfis descartáveis nos marcos. Integração contínua por lote. Sem publicação de releases, mudanças na main, dados institucionais ou chamadas de IA.
 
 3.1.0 · Export aggregate dashboard counts with shared JSON fixture · ℹ pass 30 Node · Ran 44 tests in 0.551s Python
+
+3.2.0 · Validate and summarize classified and unclassified counts in Python · ℹ pass 30 Node · Ran 46 tests in 0.575s Python
