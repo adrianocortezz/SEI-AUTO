@@ -1,0 +1,18 @@
+# Progressão 3–5 · MIT · assistência de IA Codex
+Correção posterior ao desenvolvimento original. Base 296617f. Não retroagir datas ou substituir artefatos. Implementação própria, sem fontes externas. Apenas dados sintéticos. Cada número abaixo define requisito, etapa e critério de teste.
+## 3.x · Do quadro ao relatório
+- 3.1 baixar e validar o contrato agregado do painel. Sem IDs.
+- 3.2 resumo Python com limites, totais e ausência de classificação.
+- 3.3 leitor de relatório por stdin com rejeição de chaves duplicadas e limite de 4096 bytes.
+- 3.4 ferramenta MCP para o mesmo relatório.
+- 3.5 saída de texto em português para leitura humana.
+- 3.6 saída CSV de indicadores em linha única.
+- 3.7 percentuais com denominador explícito e ausência de registros tratada.
+- 3.8 comparação de dois relatórios com variações assinadas.
+- 3.9 limites de alerta configuráveis com código de saída distinto para automação.
+- 4.0.1 integrar histórico 4.0 e verificar CLI instalada em ambiente limpo.
+## 4.x · Da lista à agenda
+- 4.1 busca por data exata e exclusão. 4.2 intervalo inclusivo. 4.3 atalhos para semana de referência. 4.4 resumo mensal. 4.5 seleção de mês e contagem por dia. 4.6 calendário navegável e filtro por dia. 4.7 próximo vencimento a partir da referência. 4.8 exportação de agenda agregada sem IDs. 4.9 navegação por teclado em datas com prazos.
+- 5.0.1 integrar área independente da 5.0, preservar contratos e testar os dois pacotes MV3.
+## Decisões e verificação
+Versões minor cumulativas na primeira linha de ancestrais. Recuperar código interno já escrito nos commits 86c5974 e b8b1369 quando aplicável. Os patches de integração preservam a genealogia anterior. Node e unittest por etapa, distribuição verificada por versão e Chromium em perfis descartáveis nos marcos. Integração contínua por lote. Sem publicação de releases, mudanças na main, dados institucionais ou chamadas de IA.
