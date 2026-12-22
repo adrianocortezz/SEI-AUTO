@@ -81,12 +81,14 @@ export class Tasks {
 }
 
 // Explicit, synthetic-only export. Never serialize the DOM or browser metadata.
+export const markers = Object.freeze(["Urgente","Revisar","Aguardar retorno"]);
 export const snapshotLimit = 24 * 1024 * 1024;
 export function snapshot(rows,stars,documents,reference,warning) {
   deadline(reference || "2000-01-01",reference || "2000-01-01",warning);
   return {
     schema:"sei-auto.workspace.v1",reference,warning,
-    rows:rows.map(({id,title,state,project,due,tasks}) => ({
+    rows:rows.map(({id,title,state,project,due,tasks,marker}) => ({
+      ...(marker ? {marker} : {}),
       id,title,state,project:project || "",due:due || "",favorite:stars.has(id),
       tasks:(tasks?.items || []).map(({title,done}) => ({title,done}))
     })),
@@ -105,7 +107,12 @@ export function restore(data) {
   const stars = new Set();
   rows.forEach((row,i) => {
     const source = data.rows[i];
-    if (!exactFields(source,["id","title","state","project","due","favorite","tasks"]) ||
+    const optional = Object.hasOwn(source,"marker") ? ["marker"] : [];
+    if (optional.length) {
+      if (!markers.includes(source.marker)) throw Error("ROW");
+      row.marker = source.marker;
+    }
+    if (!exactFields(source,[...optional,"id","title","state","project","due","favorite","tasks"]) ||
         !Object.hasOwn(states,source.state) || typeof source.favorite !== "boolean" ||
         typeof source.project !== "string" || source.project.length > 64 ||
         !Array.isArray(source.tasks) || source.tasks.length > 20) throw Error("ROW");
@@ -134,7 +141,7 @@ export function preferences(data) {
   if (!exactFields(data,["schema","theme","compact","sort","group"]) ||
       data.schema !== "sei-auto.preferences.v1" || typeof data.compact !== "boolean" ||
       !["auto","light","dark"].includes(data.theme) ||
-      !["state","kanban","project","due"].includes(data.group) ||
+      !["state","kanban","project","due","marker"].includes(data.group) ||
       !["due","-due","id","-id","title","-title"].includes(data.sort)) throw Error("PREFERENCES");
   return {...data};
 }
@@ -142,7 +149,9 @@ export function preferences(data) {
 export const viewFields = ["sort","compact","group","query","filter","only","pending","urgency","reference","warning"];
 
 export function validateView(view) {
-  if (!exactFields(view,viewFields) || typeof view.query !== "string" || view.query.length > 128 ||
+  const fields = Object.hasOwn(view ?? {},"marker") ? [...viewFields,"marker"] : viewFields;
+  if ((fields !== viewFields && !["","none",...markers].includes(view.marker)) ||
+      !exactFields(view,fields) || typeof view.query !== "string" || view.query.length > 128 ||
       /[\r\n]/u.test(view.query) || typeof view.only !== "boolean" || typeof view.pending !== "boolean" ||
       typeof view.filter !== "string" || (view.filter && !Object.hasOwn(states,view.filter)) ||
       typeof view.urgency !== "string" || (view.urgency && !Object.hasOwn(dueLabels,view.urgency)) ||

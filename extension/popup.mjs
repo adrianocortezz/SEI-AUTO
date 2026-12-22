@@ -1,10 +1,11 @@
-import {preferences,sessionV2,restoreV2,validateView,viewFields} from "./session.mjs";
+import {markers,preferences,sessionV2,restoreV2,validateView,viewFields} from "./session.mjs";
 import {schedule,nextDue,referenceWeek,calendar,guide,geminiPlan,n8nPlan,indicators} from "./core.mjs";
 import {compose} from "./core.mjs";
 import {Documents, Tasks, snapshot, snapshotLimit, restore} from "./session.mjs";
 let documents = new Documents();
 import {dashboard, readBoard, normalize, board, states, deadline, differences, dueLabels, pageOf} from "./core.mjs";
 const el = id => document.getElementById(id);
+for (const label of markers) el("marker").add(new Option(label,label));
 const stars = new Set();
 let rows = normalize("fixture-v5", {rows:[
   {id:"A1",title:"Revisar minuta",state:"active"},
@@ -77,7 +78,7 @@ const metricLabels = {all:"Todos", only:"Favoritos", pending:"Com demandas abert
   proximo:"Próximos", em_dia:"Em dia"};
 for (const [key,label] of Object.entries(metricLabels)) {
   const shortcut = button(label, () => {
-    el("query").value = el("filter").value = "";
+    el("query").value = el("marker").value = el("filter").value = "";
     el("only").checked = key === "only";
     el("pending").checked = key === "pending";
     el("urgency").value = Object.hasOwn(dueLabels,key) ? key : "";
@@ -152,7 +153,9 @@ el("next").onclick = () => { page++; render(); };
 function render(focusId) {
   const container = el("board");
   container.replaceChildren();
-  const visible = el("pending").checked ? rows.filter(row => row.tasks?.pending) : rows;
+  const marker = el("marker").value;
+  const visible = rows.filter(row => (!marker || (row.marker || "none") === marker) &&
+    (!el("pending").checked || row.tasks?.pending));
   const groups = board(visible, el("query").value, el("filter").value, stars, el("only").checked,
     el("reference").validity.valid ? el("reference").value : "");
   container.classList.toggle("compact",el("compact").checked);
@@ -162,7 +165,7 @@ function render(focusId) {
     if (!items.length) continue;
     const heading = document.createElement("h2");
     const mode = el("group").value;
-    const label = mode === "state" ? states[state] : mode === "due" ?
+    const label = mode === "marker" ? state || "Sem marcador" : mode === "state" ? states[state] : mode === "due" ?
       state || "Sem prazo" : state ? "Projeto " + state : "Sem projeto";
     heading.textContent = label + " · " + items.length;
     container.append(heading);
@@ -195,7 +198,17 @@ function render(focusId) {
         render(item.id);
       }));
       card.append(star,title,mode === "project" ? changeProject : project);
-      card.append(rename);
+      const picker = document.createElement("select");
+      picker.setAttribute("aria-label","Marcador " + item.id);
+      picker.add(new Option("Sem marcador",""));
+      for (const label of markers) picker.add(new Option(label,label));
+      picker.value = item.marker || "";
+      picker.onchange = () => {
+        item.marker = picker.value;
+        render(item.id);
+        if (!document.activeElement.closest("article")) el("marker").focus();
+      };
+      card.append(rename,picker);
       container.append(card, dueEditor(item,status), taskPanel(item));
       if (focusId === item.id) star.focus();
     }
@@ -211,7 +224,7 @@ function applyTheme() {
 scheme.onchange = el("theme").onchange = applyTheme;
 applyTheme();
 
-const filters = viewFields;
+const filters = [...viewFields,"marker"];
 function property(id) {
   return el(id).type === "checkbox" ? "checked" : "value";
 }
@@ -239,7 +252,7 @@ el("views").onchange = () => {
   const view = views.get(el("views").value);
   el("forget").disabled = !view;
   if (!view) return;
-  for (const id of filters) el(id)[property(id)] = view[id];
+  for (const id of filters) el(id)[property(id)] = view[id] ?? "";
   page = 1;
   render();
 };
@@ -260,6 +273,7 @@ el("load").onclick = async () => {
     const imported = profile === "workspace-v2" ? restoreV2(data) : workspace ? restore(data) : readBoard(profile,data);
     clearUndo();
     rows = imported.rows;
+    el("marker").value = "";
     el("month").replaceChildren();
     populateSources();
     el("group").value = "state";
@@ -277,7 +291,7 @@ el("load").onclick = async () => {
     el("warning").value = imported.warning;
     resetIndex(imported.documents);
     el("pending").checked = false;
-    el("query").value = el("filter").value = "";
+    el("query").value = el("marker").value = el("filter").value = "";
     el("only").checked = false;
     render();
     el("notice").textContent = rows.length + " registros importados";
@@ -596,7 +610,7 @@ el("loadStyle").onclick = async () => {
 };
 function applyQuery(query) {
   el("query").value = query;
-  el("filter").value = el("urgency").value = "";
+  el("marker").value = el("filter").value = el("urgency").value = "";
   el("pending").checked = el("only").checked = false;
   refreshViews();
   page = 1;

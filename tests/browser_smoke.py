@@ -15,7 +15,17 @@ from playwright.sync_api import expect, sync_playwright
 
 def exercise(page):
     page.locator("article").first.wait_for()
+    page.get_by_label("Marcador A1", exact=True).select_option("Urgente")
+    page.select_option("#group", "marker")
+    expect(page.locator("#board h2").first).to_have_text("Urgente · 1")
+    page.select_option("#marker", "none")
+    expect(page.locator("article")).to_have_count(1)
+    page.select_option("#marker", "Urgente")
+    page.get_by_label("Marcador A1", exact=True).select_option("")
+    expect(page.locator("article")).to_have_count(0)
+    page.select_option("#marker", "")
     page.select_option("#group", "kanban")
+    page.locator(".lanes").evaluate("grid => grid.scrollIntoView({block: 'center'})")
     page.locator('[data-state="active"] article').drag_to(page.locator('[data-state="closed"]'))
     expect(page.locator('[data-state="closed"] article')).to_have_count(1)
     page.select_option('[data-state="closed"] select', "active")

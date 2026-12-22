@@ -77,3 +77,4 @@ h2 {overflow-wrap:anywhere}
   .workspace #controls {padding:12px;border-radius:10px;border:1px solid #8499aa}
   .workspace .lanes {grid-template-columns:repeat(auto-fit,minmax(155px,1fr))}
 }
+#board article {flex-wrap:wrap}

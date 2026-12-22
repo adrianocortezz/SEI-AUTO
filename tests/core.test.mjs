@@ -328,6 +328,9 @@ test("W30 versioned backup rejects duplicate views and dynamic properties", () =
   const view = {sort:"id",compact:true,group:"kanban",query:"",filter:"",only:true,pending:false,urgency:"",reference:"",warning:"7"};
   const data = sessionV2(snapshot([],new Set(),new Documents(),"",7),style,new Map([["A",view]]));
   assert.deepEqual(restoreV2(data).views.get("A"),view);
+  const marked = {...view,marker:"Urgente",group:"marker"};
+  assert.deepEqual(restoreV2({...data,views:[{name:"A",view:marked}]}).views.get("A"),marked);
+  assert.throws(()=>restoreV2({...data,views:[{name:"A",view:{...marked,marker:"invalid"}}]}));
   assert.throws(() => restoreV2({...data,views:data.views.concat(data.views)}));
   for (const extra of [{warning:"366"},{reference:"bad"},{onclick:"x"},{filter:["closed"]}]) {
     assert.throws(() => restoreV2({...data,views:[{name:"A",view:{...view,...extra}}]}));
@@ -383,4 +386,16 @@ import {schedule} from "../extension/core.mjs";
 test("4.8 export dates and counts only", () => {
   assert.deepEqual(schedule(calendar([dateRows[1],dateRows[1],dateRows[3]])),
     {schema:"sei-auto.schedule.v1",days:[{date:"2028-02-29",count:2}]});
+});
+
+test("G52 marker groups precede paging and survive backup", () => {
+  const rows = Array.from({length:51},(_,i)=>({id:String(i),title:"Teste",state:"active"}));
+  rows[50].marker = "Urgente";
+  const saved = snapshot(rows,new Set(),new Documents(),"",7);
+  const copy = restore(saved);
+  const page = pageOf({active:copy.rows},"",7,"",1,"marker");
+  assert.equal(page.buckets.get("Urgente")[0].item.id,"50");
+  assert.equal(page.buckets.get("").length,49);
+  saved.rows[0].marker = "constructor";
+  assert.throws(()=>restore(saved),/ROW/);
 });

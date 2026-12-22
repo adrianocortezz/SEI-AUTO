@@ -140,7 +140,7 @@ export function pageOf(groups, reference, warning, filter, requested, mode = "st
   const pages = Math.max(1, Math.ceil(selected.length / 50));
   const page = Math.min(Math.max(1,requested),pages);
   const byState = mode === "state" || mode === "kanban";
-  const key = ({item}) => byState ? item.state : mode === "due" ? item.due || "" : item.project || "";
+  const key = ({item}) => byState ? item.state : mode === "marker" ? item.marker || "" : mode === "due" ? item.due || "" : item.project || "";
   const compare = new Intl.Collator("pt-BR",{numeric:true}).compare;
   const field = order.replace(/^-/, "");
   const direction = order.startsWith("-") ? -1 : 1;
