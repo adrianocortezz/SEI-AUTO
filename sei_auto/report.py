@@ -41,3 +41,15 @@ def summarize(data):
             "overdue_or_due": None if unknown else dates[0] + dates[1],
             "upcoming": None if unknown else dates[2]}
 
+
+def main():
+    from .mcp import decode
+    try:
+        if len(sys.argv) != 1:
+            raise ValueError("ARGS")
+        result = summarize(decode(sys.stdin.buffer.read(4097)))
+    except ValueError:
+        print("INVALID_REPORT", file=sys.stderr)
+        return 2
+    print(json.dumps(result))
+    return 0

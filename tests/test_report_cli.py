@@ -1,0 +1,21 @@
+"""Synthetic CLI regression. MIT, AI-assisted."""
+import json
+from pathlib import Path
+import subprocess
+import sys
+import unittest
+
+
+class ReportCLI(unittest.TestCase):
+    data = (Path(__file__).parents[1] / "examples/indicators.json").read_bytes()
+
+    def cli(self, *args, data=None):
+        return subprocess.run([sys.executable, "-c", "from sei_auto.report import main; raise SystemExit(main())", *args],
+                              capture_output=True, input=self.data if data is None else data, timeout=10)
+
+    def test_limits(self):
+        self.assertEqual(json.loads(self.cli().stdout)["records"], 5)
+        for data in (self.data.ljust(4097), self.data.replace(b'"all":5', b'"all":5,"all":5')):
+            reply = self.cli(data=data)
+            self.assertEqual(reply.returncode, 2)
+            self.assertFalse(reply.stdout)

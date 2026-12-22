@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "sei-auto"
-version = "3.2.0"
+version = "3.3.0"
 description = "Independent offline deadline tracker for public administration"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -17,6 +17,7 @@ keywords = ["deadline", "csv", "public-administration"]
 sei-auto = "sei_auto.__main__:main"
 sei-auto-mcp = "sei_auto.mcp:main"
 sei-auto-export = "sei_auto.integrations:main"
+sei-auto-report = "sei_auto.report:main"
 
 [project.urls]
 Repository = "https://github.com/adrianocortezz/SEI-AUTO"
